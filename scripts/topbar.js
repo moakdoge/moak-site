@@ -30,23 +30,36 @@ export class BarButton {
 
     }
 
+    click() {
+        if (!document.contains(this.openWindow)) {
+            this.openWindow = null;
+        }
+        if (!this.openWindow) {
+            this.callback().then((o) => {
+                if (o) {
+                    this.openWindow = o;
+                }
+            })
+        }else{
+            this.openWindow._focus();
+        }
+    }
+
+    rightClick() {
+        if (this.rightClickedCallback != null) {
+            this.rightClickedCallback();
+        }
+    }
     #registerEvents() {
         //left click
         this.button.addEventListener("click", (e) => {
             e.preventDefault();
-            if (this.openWindow != null) {
-                let callback = this.callback();
-                if (callback != null) {
-                    this.openWindow = callback;
-                }
-            }
+            this.click();
         });
         //right click
         this.button.addEventListener('contextmenu', (e) => {
             e.preventDefault();
-            if (this.rightClickedCallback != null) {
-                this.rightClickedCallback();
-            }
+            this.rightClick();
         });
     }
     #createDiv() {

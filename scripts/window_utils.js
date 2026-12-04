@@ -2,7 +2,7 @@ import { getMobile } from "./constants.js";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export let windowElements = [];
 const mainBody = document.getElementById("main-body");
-export async function createWindow(w="fit-content", h="fit-content", title, closeCallback) {
+export async function createWindow(w = "fit-content", h = "fit-content", title, closeCallback) {
     const newElement = document.createElement("div");
     newElement.className = "window";
     newElement.style.width = `${String(w)}%`;
@@ -65,21 +65,7 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
         }
     }
 
-    windowElement._focus = focusWindow;
-    windowElement.addEventListener("pointerdown", (e) => {
-        focusWindow()
-    })
-
-
-    focusWindow();
-
-    closeButton.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-    });
-
-    closeButton.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+    function closeWindow() {
         let doClose = true;
         if (closeCallback != undefined && closeCallback != null) {
             try {
@@ -104,6 +90,25 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
                 windowElements[0]._focus();
             }
         }
+
+    }
+    windowElement._focus = focusWindow;
+    windowElement._close = closeWindow;
+    windowElement.addEventListener("pointerdown", (e) => {
+        focusWindow()
+    })
+
+
+    focusWindow();
+
+    closeButton.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+    });
+
+    closeButton.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeWindow();
     });
 
     titleBar.addEventListener("pointermove", (e) => {
@@ -143,7 +148,7 @@ export async function alertUser(title, message, blocking = false) {
         h = 20;
     }
     let win = await createWindow(w, h, title, onFinish);
-    
+
     let msg = document.createElement("p");
     win.appendChild(msg);
     msg.classList.add("text");
@@ -166,7 +171,7 @@ export async function showImage(title, image) {
     imag.style.height = "fit-content";
     imag.style.alignSelf = "center";
     imag.style.justifySelf = "flex-start";
-    
+
     win.appendChild(imag);
 
 }

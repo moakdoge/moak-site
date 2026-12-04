@@ -108,8 +108,8 @@ export async function createTerminalWindow(
 
 /** @type {CommandManager} */
 let commands;
-let out = await createTerminalWindow();
-commands = out.commands;
+export let defaultTerminal = await createTerminalWindow();
+commands = defaultTerminal.commands;
 export let getCommands = () => {return commands;};
 
 
