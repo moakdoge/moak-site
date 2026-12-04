@@ -175,3 +175,34 @@ export async function showImage(title, image) {
     win.appendChild(imag);
 
 }
+
+/**
+ * 
+ * @param {string} appName 
+ */
+export async function launchApp(appName) {
+    let fr = document.createElement("iframe");
+    fr.src = `/apps/${appName}.html`;
+
+    document.body.appendChild(fr);
+    let title = "";
+    let sizeX = "fit-content";
+    let sizeY = "fit-content";
+    fr.addEventListener("load", () => {
+        const pageTitle = fr.contentDocument?.title;
+        if (pageTitle) {
+            title=pageTitle; 
+        }
+
+        sizeX = fr.contentDocument.querySelector('meta[name="win-width"]')?.content || sizeX;
+        sizeY = fr.contentDocument.querySelector('meta[name="win-height"]')?.content || sizeY;
+
+        fr.style.width = sizeX;
+        fr.style.height = sizeY;
+    });
+
+    await new Promise(resolve => fr.addEventListener("load", resolve, { once: true }));
+    let win = await createWindow(sizeX, sizeY, title);
+    win.appendChild(fr);
+    return win;
+}

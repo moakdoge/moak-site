@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Calculator</title>
+    <link rel="stylesheet" href="/style/core.css">
+    <link rel="stylesheet" href="/style/menu.css">
+    <meta name="win-width" content=20>
+    <meta name="win-height" content="35">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 8px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .answer-box {
+            width: 100%;
+            height: 20%;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            padding: 2px;
+            height: 20%;
+        }
+
+        .answer {
+            margin-left: auto;
+        }
+
+        .prompt {
+            overflow: hidden;
+        }
+
+.numpad {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0px;
+}
+
+.numpad button {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.85rem; /* Adjust to taste */
+    padding: 4px 2px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+    </style>
+</head>
+
+<body>
+
+    <div class="top">
+        <div class="answer-box interface">
+            <span class="prompt" id="prompt">9+9</span>
+            <span class="answer" id="answer">81</span>
+        </div>
+    </div>
+    <div class="numpad">
+        <!-- first cow-->
+        <button class="interface clickable number" onclick="clearLog()">Clr</button>
+        <button class="interface clickable number" onclick="backspace()">←</button>
+        <button class="interface clickable number" onclick="addPart('Ans')">Ans</button>
+        <button class="interface clickable number" onclick="addPart('√')">√</button>
+        <!-- second row-->
+        <button class="interface clickable number" onclick="addPart('1')">1</button>
+        <button class="interface clickable number" onclick="addPart('2')">2</button>
+        <button class="interface clickable number" onclick="addPart('3')">3</button>
+        <button class="interface clickable number" onclick="addPart('+')">+</button>
+
+        <!-- third row -->
+        <button class="interface clickable number" onclick="addPart('4')">4</button>
+        <button class="interface clickable number" onclick="addPart('5')">5</button>
+        <button class="interface clickable number" onclick="addPart('6')">6</button>
+        <button class="interface clickable number" onclick="addPart('-')">-</button>
+
+
+        <!-- fourth row -->
+        <button class="interface clickable number" onclick="addPart('7')">7</button>
+        <button class="interface clickable number" onclick="addPart('8')">8</button>
+        <button class="interface clickable number" onclick="addPart('9')">9</button>
+        <button class="interface clickable number" onclick="addPart('/')">/</button>
+
+        <!-- fifth row-->
+        <button class="interface clickable number" onclick="addPart('.')">.</button>
+        <button class="interface clickable number" onclick="addPart('0')">0</button>
+        <button class="interface clickable number" onclick="submit()">=</button>
+        <button class="interface clickable number" onclick="addPart('*')">*</button>
+    </div>
+
+    <script>
+        let currentParts = []  
+        let lastAnswer = 0;
+        let lastPrompt = "";
+        const promptObj = document.getElementById("prompt");
+        const answerObj = document.getElementById("answer");
+        function evaluateMath(expr) {
+            if (expr == "NaN") {
+                return "NaN";
+            }
+            /* thanks AI for this */
+            let clean = expr.replace(/\s+/g, '').replace(/(\d)√/g, '$1*√');
+            if (clean.startsWith('-')) clean = '0' + clean;
+
+            const tokens = clean.match(/\d+\.?\d*|[+\-*/%√]/g);
+            if (!tokens) return "ERR";
+
+            // Pass 1: √ and %
+            const afterUnary = [];
+            for (let i = 0; i < tokens.length; i++) {
+                const token = tokens[i];
+                if (token === '√') {
+                    const next = parseFloat(tokens[++i]);
+                    if (Number.isNaN(next) || next < 0) return "ERR";
+                    afterUnary.push(Math.sqrt(next));
+                } else if (token === '%') {
+                    const prev = parseFloat(afterUnary.pop());
+                    if (Number.isNaN(prev)) return "ERR";
+                    afterUnary.push(prev / 100);
+                } else {
+                    afterUnary.push(token);
+                }
+            }
+
+            // Pass 2: * and /
+            const highPriority = [];
+            for (let i = 0; i < afterUnary.length; i++) {
+                const token = afterUnary[i];
+                if (token === '*' || token === '/') {
+                    const prev = parseFloat(highPriority.pop());
+                    const next = parseFloat(afterUnary[++i]);
+                    if (token === '/' && next === 0) return "DIV/0";
+                    highPriority.push(token === '*' ? prev * next : prev / next);
+                } else {
+                    highPriority.push(token);
+                }
+            }
+
+            // Pass 3: + and -
+            let result = parseFloat(highPriority[0]);
+            for (let i = 1; i < highPriority.length; i += 2) {
+                const op = highPriority[i];
+                const next = parseFloat(highPriority[i + 1]);
+                result = op === '+' ? result + next : result - next;
+            }
+
+            return Number.isNaN(result) ? "ERR" : Math.round(result * 1e3) / 1e3;
+        }
+        function render() {
+            let newPrompt = currentParts.join("");
+            promptObj.innerText = newPrompt;
+        }
+        function addPart(part) {
+            if (!Number.isInteger(parseInt(part)) && currentParts.length == 0) {
+                if (part == "√") { // because √ needs to be behind ans
+                    currentParts.push(part);
+                }
+                currentParts.push("Ans");
+                render();
+                return;
+            }
+            currentParts.push(part);
+            render();
+        }
+        function submit() {
+            let prmpt = currentParts.join("");
+
+            if (prmpt.trim() == "") {
+                prmpt = lastPrompt;
+            }else{
+                lastPrompt = prmpt;
+            }
+            console.log(prmpt, lastPrompt);
+            prmpt = prmpt.replace("Ans", lastAnswer);
+            let ans=evaluateMath(prmpt);
+            let lgnth = Math.ceil(Math.log10(ans));
+            if (lgnth >= 17) {
+                ans = NaN;
+                lastAnswer = "NaN";
+            }else{
+                lastAnswer = ans;
+            }
+            console.log(`${prmpt}=${ans}`);
+            clearLog();
+            answerObj.innerText = ans;
+
+        }   
+
+        function clearLog() {
+            currentParts = [];
+            render();
+            answerObj.innerText = "0";
+
+        }
+
+        function backspace() {
+            currentParts.pop();
+            render();
+        }
+
+        clearLog();
+
+
+    </script>
+</body>
+
+</html>

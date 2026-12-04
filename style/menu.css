@@ -17,14 +17,22 @@
     transition: 0.1s linear;
     margin: 4px;
 }
-.interface:hover:not(:disabled) {
+button.interface.clickable:hover:not(:disabled) {
     cursor: pointer;
     border: var(--hovered-text-color);
     border-style: solid;
     color: var(--hovered-text-color);
 }
 
-.interface:disabled{
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+button.interface.clickable:disabled{
     cursor: not-allowed;
     opacity: 0.5;
     background-color: #00000022;
