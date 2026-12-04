@@ -161,8 +161,12 @@
             if (!Number.isInteger(parseInt(part)) && currentParts.length == 0) {
                 if (part == "√") { // because √ needs to be behind ans
                     currentParts.push(part);
+                    currentParts.push("Ans");
+
+                }else {
+                    currentParts.push("Ans");
+                    currentParts.push(part);
                 }
-                currentParts.push("Ans");
                 render();
                 return;
             }
