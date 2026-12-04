@@ -1,14 +1,13 @@
-Okay, look. I've never understood why exactly AI use even matters in relation to code.
-I'll be honest. This site absolutely has some vibe coding involved.
-But here's my view on this: AI is a tool. It's amazing for finding bugs 
-or cleaning up behavior or generating boilerplate. AI here was mostly used to fix
-my terribly made CSS and boilerplate. 
+So about AI use on this website:
 
-Do I support entirely AI generated games? Absolutely not. But AI use as an assistant to programming is perfectly okay
-and actually recommeded because AI can find things I'd as a human completely miss.
+This website has 99% human generated code. AI was only used for:
+ - Rewriting the hundreds of functions that make up the command subsystem from sync to async; I could've done this, but it's just boring
+(For context, I'm talking about literally just doing `async function ()` over `function ()`; All the actual async porting was done by me.)
+ - I used AI to generate the regexes that handle the custom formatting in the output
+ - AI was also used to make the ascii blocks work; so they hide on mobile (It's just a part of the regexes lol)
+ - AI was used for some of the type hinting; I don't normally code in JS and this is my first project which actually used //@ts-check so I needed help
+ - AI was used to document some functions and generate JSDocs; It didn't write the functions themselves, but was used to write better documentation then I could.
+ - AI was used to create the switch inside /scripts/ui/components.js; This functionality is currently unused. I designed the actual mechanism and AI just generated the boilerplate.
 
-None of this applies to AI art. Make your own art. With the only exception of git commits and
-maybe code comments AI shouldn't be used for story games, either. 
-
-What I'm saying is this: If you now hate this site because "oh its vibe coded!!", go fuck yourself.
-It's my site. Deal with it.
+AI is a tool. I don't fully vibe code apps (that go to the public.. Look, I can be lazy too) that go under my name. All of my projects are human made with minor bits of AI assistance on boilerplate or documentation.
+If you seriously hate AI enough to start hating on my app for using these extremey minor uses, go fuck yourself.

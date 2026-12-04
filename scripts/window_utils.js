@@ -5,7 +5,6 @@ const mainBody = document.getElementById("main-body");
 export async function createWindow(w="fit-content", h="fit-content", title, closeCallback) {
     const newElement = document.createElement("div");
     newElement.className = "window";
-    newElement.style.zIndex = 999;
     newElement.style.width = `${String(w)}%`;
     if (w == "fit-content") {
         newElement.style.width = w;
@@ -44,7 +43,6 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
     windowElements.push(windowElement);
     titleBar.addEventListener("pointerdown", (e) => {
         if (!getMobile()) {
-            windowElement.style.zIndex = 1;
             const bounds = windowElement.getBoundingClientRect();
             dragOffset = {
                 x: e.clientX - bounds.left,
@@ -56,7 +54,6 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
     });
 
     function focusWindow() {
-        windowElement.style.zIndex = 2;
         windowElement.classList.add("focused");
         windowElement.classList.remove("unfocused")
         for (const otherWindow of windowElements) {
@@ -65,7 +62,6 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
             }
             otherWindow.classList.remove("focused");
             otherWindow.classList.add("unfocused");
-            otherWindow.zIndex = 0;
         }
     }
 

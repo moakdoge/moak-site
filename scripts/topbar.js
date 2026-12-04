@@ -25,13 +25,21 @@ export class BarButton {
         this.label = tmp.label;
         this.#registerEvents();
 
+        /** @type {HTMLDivElement?} */
+        this.openWindow = null;
+
     }
 
     #registerEvents() {
         //left click
         this.button.addEventListener("click", (e) => {
             e.preventDefault();
-            this.callback();
+            if (this.openWindow != null) {
+                let callback = this.callback();
+                if (callback != null) {
+                    this.openWindow = callback;
+                }
+            }
         });
         //right click
         this.button.addEventListener('contextmenu', (e) => {

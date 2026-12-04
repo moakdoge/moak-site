@@ -53,11 +53,13 @@ html::-webkit-scrollbar {
 }
 
 .window.focused {
-    backdrop-filter: blur(8px);    
+    backdrop-filter: blur(8px);   
+    z-index: 1; 
 }
 
 .window.unfocused {
-    border: var(--background-color);
+    filter: grayscale(100%) brightness(0.7);
+    z-index: -9999;
 }
 
 
