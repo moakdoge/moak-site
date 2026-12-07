@@ -98,9 +98,12 @@
     </div>
 
     <script>
+        const params = new URLSearchParams(window.location.search);
+
         let currentParts = []  
         let lastAnswer = 0;
         let lastPrompt = "";
+
         const promptObj = document.getElementById("prompt");
         const answerObj = document.getElementById("answer");
         function evaluateMath(expr) {
@@ -183,7 +186,6 @@
             }else{
                 lastPrompt = prmpt;
             }
-            console.log(prmpt, lastPrompt);
             prmpt = prmpt.replace("Ans", lastAnswer);
             let ans=evaluateMath(prmpt);
             let lgnth = Math.ceil(Math.log10(ans));
@@ -212,7 +214,12 @@
         }
 
         clearLog();
-
+        if (params.get("args")) {
+            let firstEquation = params.get("args").split(",")[0];
+            currentParts = firstEquation.split("");
+            submit();
+            
+        }
 
     </script>
 </body>

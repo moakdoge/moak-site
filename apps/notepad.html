@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Notepad</title>
+    <link rel="stylesheet" href="/style/core.css">
+    <link rel="stylesheet" href="/style/menu.css">
+    <meta name="win-width" content="40">
+    <meta name="win-height" content="45">
+    <meta name="mobile-width" content="60">
+    <meta name="mobile-height" content="60">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 8px;
+            width: 100%;
+            height: 100%;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        .input-area {
+            background-color: #00000000;
+            text-decoration: none;
+            color: var(--text-color);
+            resize: none;
+            width: 100%;
+            height: 100%;
+            overflow: scroll;
+            border: 0px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            outline: none;
+        }
+    </style>
+</head>
+<script src="/scripts/file_system.js" type="module"></script>
+<body>
+    <script type="module">
+        import { fileManager } from "/scripts/file_system.js";
+        const params = new URLSearchParams(window.location.search);
+        let filePath = params.get('file'); 
+        if (filePath == null) {
+            filePath = params.get("args")
+            if (filePath != null) {
+                filePath = filePath.split(",")[0];
+            }
+        }
+        const typingArea = document.getElementById("typing-area");
+        if (filePath != null) {
+            (async () => {
+                await fileManager.init();
+                //console.log(await fileManager.fileExists(filePath), fileManager._fileSystem);
+                let content = await fileManager.readFile(filePath);
+                //console.log(filePath, content);
+                if (content != null) {
+                    typingArea.innerText = content;
+                }
+            })();
+        }
+    </script>
+    <textarea placeholder="Type anything here..." class="input-area" id="typing-area"></textarea>
+</body>
+
+</html>

@@ -19,6 +19,7 @@ let mobileUser = window.innerWidth < 720;
 export const getUsername = () => username;
 export const getHostname = () => hostname;
 export const getMobile = () => mobileUser;
+export const appNames = ["calc", "notepad"];
 
 export function setHostname(host) {
     if (hostname != host) {

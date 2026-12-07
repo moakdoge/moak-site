@@ -185,9 +185,10 @@ export async function showImage(title, image) {
  * 
  * @param {string} appName 
  */
-export async function launchApp(appName) {
+export async function launchApp(appName, args = {}) {
     let fr = document.createElement("iframe");
-    fr.src = `/apps/${appName}.html`;
+    const query = new URLSearchParams(args).toString();
+    fr.src = `/apps/${appName}.html${query ? `?${query}` : ""}`;
 
     document.body.appendChild(fr);
     let title = "";
