@@ -176,6 +176,8 @@ export class ConsoleObject {
     async prompt(content) {
         await this.#printPrompt();
         this.cursor = 0;
+        this.commandInput.value = "";
+        await this.#resizeCommandInput();
         await this.onEnter(content);
         await this.initPrompt();
     }

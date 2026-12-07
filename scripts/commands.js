@@ -52,6 +52,7 @@ export class CommandManager {
         async function callback(ctx) {
             await ctx.terminal.print(content);
         }
+        // @ts-ignore
         let tmpCommand = new MainCommand(name, description, author, callback, hidden);
         this.commands.push(tmpCommand);
     }
