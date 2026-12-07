@@ -42,18 +42,22 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
 
     windowElements.push(windowElement);
     titleBar.addEventListener("pointerdown", (e) => {
-        if (!getMobile()) {
-            const bounds = windowElement.getBoundingClientRect();
-            dragOffset = {
-                x: e.clientX - bounds.left,
-                y: e.clientY - bounds.top
-            };
-            titleBar.setPointerCapture(e.pointerId);
-            titleBar.style.cursor = "grabbing";
-        }
+        const bounds = windowElement.getBoundingClientRect();
+        dragOffset = {
+            x: e.clientX - bounds.left,
+            y: e.clientY - bounds.top
+        };
+        titleBar.setPointerCapture(e.pointerId);
+        titleBar.style.cursor = "grabbing";
     });
 
     function focusWindow() {
+        const windowIndex = windowElements.indexOf(windowElement);
+        if (windowIndex !== -1) {
+            windowElements.splice(windowIndex, 1);
+            windowElements.push(windowElement);
+        }
+
         windowElement.classList.add("focused");
         windowElement.classList.remove("unfocused")
         for (const otherWindow of windowElements) {
@@ -86,8 +90,9 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
             }
 
             windowElement.remove();
-            if (windowElements.length > 0) {
-                windowElements[0]._focus();
+            const lastFocusedWindow = windowElements[windowElements.length - 1];
+            if (lastFocusedWindow) {
+                lastFocusedWindow._focus();
             }
         }
 
@@ -188,14 +193,21 @@ export async function launchApp(appName) {
     let title = "";
     let sizeX = "fit-content";
     let sizeY = "fit-content";
+
+
     fr.addEventListener("load", () => {
         const pageTitle = fr.contentDocument?.title;
         if (pageTitle) {
             title=pageTitle; 
         }
 
-        sizeX = fr.contentDocument.querySelector('meta[name="win-width"]')?.content || sizeX;
-        sizeY = fr.contentDocument.querySelector('meta[name="win-height"]')?.content || sizeY;
+        if (getMobile()) {
+            sizeX = fr.contentDocument.querySelector('meta[name="mobile-width"]')?.content || fr.contentDocument.querySelector('meta[name="win-width"]')?.content || sizeX;
+            sizeY = fr.contentDocument.querySelector('meta[name="mobile-height"]')?.content || fr.contentDocument.querySelector('meta[name="win-height"]')?.content || sizeY;
+        } else {
+            sizeX = fr.contentDocument.querySelector('meta[name="win-width"]')?.content || sizeX;
+            sizeY = fr.contentDocument.querySelector('meta[name="win-height"]')?.content || sizeY;
+        }
 
         fr.style.width = sizeX;
         fr.style.height = sizeY;

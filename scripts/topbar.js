@@ -1,6 +1,7 @@
 //@ts-check
 
 /** @type {HTMLDivElement} */
+// @ts-ignore
 const topbar = document.getElementById("topbar");
 
 export class BarButton {
@@ -35,12 +36,14 @@ export class BarButton {
             this.openWindow = null;
         }
         if (!this.openWindow) {
+            // @ts-ignore
             this.callback().then((o) => {
                 if (o) {
                     this.openWindow = o;
                 }
             })
         }else{
+            // @ts-ignore
             this.openWindow._focus();
         }
     }
