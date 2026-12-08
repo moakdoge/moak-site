@@ -186,36 +186,39 @@ export async function showImage(title, image) {
  * @param {string} appName 
  */
 export async function launchApp(appName, args = {}) {
-    let fr = document.createElement("iframe");
     const query = new URLSearchParams(args).toString();
-    fr.src = `/apps/${appName}.html${query ? `?${query}` : ""}`;
+    const appUrl = `/apps/${appName}.html${query ? `?${query}` : ""}`;
+    const response = await fetch(appUrl);
+    if (!response.ok) {
+        throw new Error(`Unable to load ${appName}: ${response.status} ${response.statusText}`);
+    }
 
-    document.body.appendChild(fr);
-    let title = "";
+    const markup = await response.text();
+    const page = new DOMParser().parseFromString(markup, "text/html");
+    const title = page.title;
     let sizeX = "fit-content";
     let sizeY = "fit-content";
+    const supportsMobile = page.querySelector('meta[name="supports-mobile"]')?.content === "true";
 
-
-    fr.addEventListener("load", () => {
-        const pageTitle = fr.contentDocument?.title;
-        if (pageTitle) {
-            title=pageTitle; 
+    if (getMobile()) {
+        if (!supportsMobile) {
+            throw new Error(`Hey, ${appName} doesn't support mobile yet, sorry! Try on computer instead.`);
         }
+        sizeX = page.querySelector('meta[name="mobile-width"]')?.content || page.querySelector('meta[name="win-width"]')?.content || sizeX;
+        sizeY = page.querySelector('meta[name="mobile-height"]')?.content || page.querySelector('meta[name="win-height"]')?.content || sizeY;
+    } else {
+        sizeX = page.querySelector('meta[name="win-width"]')?.content || sizeX;
+        sizeY = page.querySelector('meta[name="win-height"]')?.content || sizeY;
+    }
 
-        if (getMobile()) {
-            sizeX = fr.contentDocument.querySelector('meta[name="mobile-width"]')?.content || fr.contentDocument.querySelector('meta[name="win-width"]')?.content || sizeX;
-            sizeY = fr.contentDocument.querySelector('meta[name="mobile-height"]')?.content || fr.contentDocument.querySelector('meta[name="win-height"]')?.content || sizeY;
-        } else {
-            sizeX = fr.contentDocument.querySelector('meta[name="win-width"]')?.content || sizeX;
-            sizeY = fr.contentDocument.querySelector('meta[name="win-height"]')?.content || sizeY;
-        }
-
-        fr.style.width = sizeX;
-        fr.style.height = sizeY;
-    });
-
-    await new Promise(resolve => fr.addEventListener("load", resolve, { once: true }));
-    let win = await createWindow(sizeX, sizeY, title);
+    const fr = document.createElement("iframe");
+    fr.style.width = sizeX;
+    fr.style.height = sizeY;
+    const win = await createWindow(sizeX, sizeY, title);
     win.appendChild(fr);
+    await new Promise((resolve) => {
+        fr.addEventListener("load", resolve, { once: true });
+        fr.src = appUrl;
+    });
     return win;
 }

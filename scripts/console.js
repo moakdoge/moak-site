@@ -27,6 +27,8 @@ export class ConsoleObject {
         this.commandHistory = [];
         /** @type {number} */
         this.cursor = 0;
+        /** @type {boolean} */
+        this.isRunning = false;
         /** @type {(rawInput: string) => (void|Promise<void>)} */
         this.onEnter = onEnter;
 
@@ -174,12 +176,23 @@ export class ConsoleObject {
 
     /** @param {string} content */
     async prompt(content) {
-        await this.#printPrompt();
-        this.cursor = 0;
-        this.commandInput.value = "";
-        await this.#resizeCommandInput();
-        await this.onEnter(content);
-        await this.initPrompt();
+        if (this.isRunning) {
+            return;
+        }
+
+        this.isRunning = true;
+        this.commandInput.disabled = true;
+        try {
+            await this.#printPrompt();
+            this.cursor = 0;
+            this.commandInput.value = "";
+            await this.#resizeCommandInput();
+            await this.onEnter(content);
+        } finally {
+            this.isRunning = false;
+            this.commandInput.disabled = false;
+            await this.initPrompt();
+        }
     }
 }
 

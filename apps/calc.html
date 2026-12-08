@@ -9,6 +9,7 @@
     <meta name="win-height" content="35">
     <meta name="mobile-width" content="45">
     <meta name="mobile-height" content="40">
+    <meta name="supports-mobile" content="true">
     <style>
         * {
             box-sizing: border-box;
@@ -104,9 +105,33 @@
         let lastAnswer = 0;
         let lastPrompt = "";
 
+        function isFunnyNumber(inp) {
+            switch(inp) {
+                case 8008:
+                    return "boob";
+                case 80085:
+                    return "boobs";
+                case 8008135:
+                    return "boobies";
+                case 800813:
+                    return "boobie";
+                case 69:
+                    return "nice";
+                case 420:
+                    return "hehe";
+                default:
+                    return String(inp);
+            }
+        }
+
         const promptObj = document.getElementById("prompt");
         const answerObj = document.getElementById("answer");
         function evaluateMath(expr) {
+            /*
+                If you couldn't tell, this is AI. 
+                God knows I'm implementing a whole-ass parser just for this
+                I don't like eval, so, yeah.
+            */
             if (expr == "NaN") {
                 return "NaN";
             }
@@ -197,7 +222,7 @@
             }
             console.log(`${prmpt}=${ans}`);
             clearLog();
-            answerObj.innerText = ans;
+            answerObj.innerText = isFunnyNumber(ans);
 
         }   
 

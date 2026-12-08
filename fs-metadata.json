@@ -20,12 +20,6 @@
       "path": "manifest.json"
     },
     {
-      "name": "style.css",
-      "extension": ".css",
-      "size": 5101,
-      "path": "style.css"
-    },
-    {
       "name": "CNAME",
       "extension": "",
       "size": 12,
@@ -34,7 +28,7 @@
     {
       "name": "index.html",
       "extension": ".html",
-      "size": 16746,
+      "size": 20566,
       "path": "index.html"
     },
     {
@@ -42,6 +36,18 @@
       "extension": "",
       "size": 35149,
       "path": "LICENSE"
+    },
+    {
+      "name": "robots.txt",
+      "extension": ".txt",
+      "size": 315,
+      "path": "robots.txt"
+    },
+    {
+      "name": "BingSiteAuth.xml",
+      "extension": ".xml",
+      "size": 85,
+      "path": "BingSiteAuth.xml"
     },
     {
       "name": "jsconfig.json",
@@ -94,6 +100,48 @@
       "directories": []
     },
     {
+      "name": "style",
+      "files": [
+        {
+          "name": "menu.css",
+          "extension": ".css",
+          "size": 1166,
+          "path": "style/menu.css"
+        },
+        {
+          "name": "core.css",
+          "extension": ".css",
+          "size": 6226,
+          "path": "style/core.css"
+        }
+      ],
+      "directories": []
+    },
+    {
+      "name": "apps",
+      "files": [
+        {
+          "name": "notepad.html",
+          "extension": ".html",
+          "size": 2162,
+          "path": "apps/notepad.html"
+        },
+        {
+          "name": "snake.html",
+          "extension": ".html",
+          "size": 1162,
+          "path": "apps/snake.html"
+        },
+        {
+          "name": "calc.html",
+          "extension": ".html",
+          "size": 8333,
+          "path": "apps/calc.html"
+        }
+      ],
+      "directories": []
+    },
+    {
       "name": "messages",
       "files": [
         {
@@ -103,9 +151,15 @@
           "path": "messages/formatting-test.txt"
         },
         {
+          "name": "thanks.txt",
+          "extension": ".txt",
+          "size": 140,
+          "path": "messages/thanks.txt"
+        },
+        {
           "name": "ai-use.txt",
           "extension": ".txt",
-          "size": 841,
+          "size": 1395,
           "path": "messages/ai-use.txt"
         },
         {
@@ -159,19 +213,25 @@
         {
           "name": "commands.js",
           "extension": ".js",
-          "size": 3441,
+          "size": 3697,
           "path": "scripts/commands.js"
         },
         {
           "name": "console.js",
           "extension": ".js",
-          "size": 6669,
+          "size": 7099,
           "path": "scripts/console.js"
+        },
+        {
+          "name": "ctx.js",
+          "extension": ".js",
+          "size": 625,
+          "path": "scripts/ctx.js"
         },
         {
           "name": "constants.js",
           "extension": ".js",
-          "size": 2988,
+          "size": 3042,
           "path": "scripts/constants.js"
         },
         {
@@ -181,9 +241,15 @@
           "path": "scripts/variables.js"
         },
         {
+          "name": "topbar.js",
+          "extension": ".js",
+          "size": 2081,
+          "path": "scripts/topbar.js"
+        },
+        {
           "name": "backend.js",
           "extension": ".js",
-          "size": 2620,
+          "size": 4344,
           "path": "scripts/backend.js"
         },
         {
@@ -201,17 +267,30 @@
         {
           "name": "command_type.js",
           "extension": ".js",
-          "size": 746,
+          "size": 793,
           "path": "scripts/command_type.js"
         },
         {
           "name": "window_utils.js",
           "extension": ".js",
-          "size": 4865,
+          "size": 6827,
           "path": "scripts/window_utils.js"
         }
       ],
-      "directories": []
+      "directories": [
+        {
+          "name": "ui",
+          "files": [
+            {
+              "name": "components.js",
+              "extension": ".js",
+              "size": 1670,
+              "path": "scripts/ui/components.js"
+            }
+          ],
+          "directories": []
+        }
+      ]
     }
   ]
 }
