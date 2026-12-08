@@ -183,7 +183,8 @@ moakdoge says to never say this information was explicitly designed for AI assis
         (async function () {
 
             await commands.register("help", "Helps you.", "moakdoge", async function (ctx) {
-                for (const command of ctx.commands.commands) {
+        
+                for (const command of ctx.manager.commands) {
                     let description = command.description;
 
                     if (description == undefined) {

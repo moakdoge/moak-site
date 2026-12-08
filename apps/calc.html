@@ -163,7 +163,7 @@
             promptObj.innerText = newPrompt;
         }
         function addPart(part) {
-            if (!Number.isInteger(parseInt(part)) && currentParts.length == 0) {
+            if (!Number.isInteger(parseInt(part)) && currentParts.length == 0 && part != "Ans") {
                 if (part == "√") { // because √ needs to be behind ans
                     currentParts.push(part);
                     currentParts.push("Ans");
