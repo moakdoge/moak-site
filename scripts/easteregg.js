@@ -1,7 +1,7 @@
 //@ts-check
 /* purely used for the easter egg lol */
 
-import { broadcastTextColor } from "./window_utils.js";
+import { broadcastTextColor, launchApp } from "./window_utils.js";
 
 const konamiCode = [
     "arrowup", "arrowup", "arrowdown", "arrowdown",
@@ -28,6 +28,8 @@ export function toggleRainbow() {
         broadcastTextColor(oldValue);
     }
 }
+
+
 /**
  * Handles keyboard input and advances the Konami code sequence.
  * @param {KeyboardEvent} event - The keydown event.

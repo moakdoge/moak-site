@@ -1,5 +1,6 @@
 //@ts-check
 import { getMobile } from "./constants.js";
+import { rainbowEnabled, toggleRainbow } from "./easteregg.js";
 /**
  * Waits for the requested number of milliseconds.
  * @param {number} ms - Delay length in milliseconds.
@@ -18,9 +19,11 @@ const textColorMessageType = "moakdoge:text-color";
  * @returns {void}
  */
 export function broadcastTextColor(color) {
+    // This function was modified by AI.
+    // ai-fix: send color updates through the parent-owned message port
     const textColor = color ?? getComputedStyle(document.documentElement).getPropertyValue("--text-color").trim();
     for (const iframe of document.querySelectorAll("iframe")) {
-        iframe.contentWindow?.postMessage({ type: textColorMessageType, color: textColor }, "*");
+        /** @type {HTMLIFrameElement & { port?: MessagePort }} */ (iframe).port?.postMessage({ type: textColorMessageType, color: textColor });
     }
 }
 
@@ -306,6 +309,11 @@ export async function launchApp(appName, args = {}) {
     fr.style.height = sizeY;
     let old = fr.style.display;
     fr.style.display = "none";
+
+    let msgChannel = new MessageChannel();
+
+    /** @type {HTMLIFrameElement & { port?: MessagePort }} */ (fr).port = msgChannel.port1;
+
     const win = await createWindow(sizeX, sizeY, title);
     win.appendChild(fr);
     await new Promise((resolve) => {
@@ -317,16 +325,8 @@ export async function launchApp(appName, args = {}) {
         const childDocument = fr.contentDocument;
         if (childDocument) {
             const receiver = childDocument.createElement("script");
-            receiver.textContent = `
-                (() => {
-                    window.addEventListener("message", (event) => {
-                        if (event.data?.type === "moakdoge:text-color") {
-                            document.documentElement.style.setProperty("--text-color", event.data.color);
-                        }
-                    });
-                    window.parent.postMessage({ type: "moakdoge:request-text-color" }, "*");
-                })();
-            `;
+            receiver.src = "/scripts/apps/communicate.js";
+            receiver.type = "module";
             childDocument.documentElement.appendChild(receiver);
             broadcastTextColor();
         }
@@ -334,6 +334,62 @@ export async function launchApp(appName, args = {}) {
         // Cross-origin iframes cannot receive or expose CSS variables.
     }
 
+    let id = `window-${crypto.randomUUID()}`;
+    fr.classList.add(id)
+    // @ts-ignore
+    fr._window = win;
+    msgChannel.port1.onmessage = ((ev) => {
+        // This function was modified by AI.
+        // ai-fix: forward the channel payload as a same-window message
+        let dta = ev.data
+        dta._sender = id;
+        window.postMessage(dta, window.location.origin);
+    });
+    
+    fr.contentWindow?.postMessage({
+        type: "moakdoge:connect-message-channel",
+        port: msgChannel.port2
+    }, "*", [msgChannel.port2]);
     fr.style.display = old;
     return win;
 }
+
+
+function ret(iframe, value=undefined) {
+    iframe.port?.postMessage({
+        type: "moakdoge:return",
+        value: value
+    });
+}
+window.addEventListener("message", async (event) => {
+    // This function was modified by AI.
+    // ai-fix: answer rainbow-state requests through connected app ports
+    let iframe = document.getElementsByClassName(event.data._sender)[0];
+    if (event.data?.type === "moakdoge:is-rainbow") {
+        await ret(iframe, rainbowEnabled);
+    }
+
+    if (event.data?.type == "moakdoge:close") {
+        await ret(iframe);
+        iframe._win._close();
+
+    }
+
+    if (event.data.type === "moakdoge:change-rainbow") {
+        let value = event.data.value;
+        if (value == true) {
+            toggleRainbow();
+        }else if (value == false) {
+            toggleRainbow();
+        } else {
+            toggleRainbow();
+        }
+    }
+
+    if (event.data.type == "moakdoge:launch-app") {
+        let value = event.data.value;
+        await launchApp(value, event.data.params);
+    }
+    await ret(iframe);
+
+});

@@ -70,11 +70,12 @@
         import { getHostname, getUsername, setHostname, setUsername } from "/scripts/constants.js";
         import { loadMessage } from "/scripts/strings.js";
         import { toggleRainbow, rainbowEnabled } from "/scripts/easteregg.js";
-        import { alertUser, showImage, createWindow, launchApp } from "/scripts/window_utils.js";
         import { BarButton } from "/scripts/topbar.js";
         import { getMobile, getCookie, setCookie, appNames } from "/scripts/constants.js"
         import { ConsoleObject } from "/scripts/console.js";
         import { CommandManager } from "/scripts/commands.js";
+
+        import * as comms from "/scripts/apps/communicate.js";
 
         const logElement = document.getElementById("term-log");
         const inputPrompt = document.getElementById("input-prompt");
@@ -198,6 +199,7 @@
                 await ctx.manager.run("welcome", false);
             });
 
+
             await commands.register("eval", "Evaluates an input.", "moakdoge", async function (ctx) {
                 let fixed = ctx.args.slice(1).join(" ");
                 let val = eval(fixed);
@@ -288,12 +290,10 @@
             await commands.registerText("curl", "Read |wget|, but this won't ever work.");
 
             await commands.register("m0akd0g3", "hmmm", "m0akd0g3", async function (ctx) {
-                toggleRainbow();
-                if (!rainbowEnabled) {
-                    await ctx.terminal.print("Aww, no more rainbow? Dang.");
-                } else {
-                    await ctx.terminal.print("# LETS ROCK BABY!!");
-                }
+            
+                await ctx.terminal.print(`rainbow: ${!(await comms.getRainbow())? "yes" : "no"}`);
+                await ctx.terminal.print("there was a cool message here, but I don't want to make a new message so this is it. rainbow mode may or may not be on.");
+                await comms.toggleRainbow();
             }, false);
 
             await commands.register("cd", "Changes the current directory", "moakdoge", async function (ctx) {
@@ -364,7 +364,7 @@
                     const appArgs = ctx.args.slice(1);
                     const params = appArgs.length ? { args: appArgs.join(",") } : {};
                     try {
-                        await launchApp(app, params);
+                        await await comms.launchApp(app, params);
                     } catch (error) {
                         await ctx.terminal.error(String(error));
                     }
