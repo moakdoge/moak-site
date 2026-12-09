@@ -1,6 +1,6 @@
 //@ts-check
 /** @typedef {{name: string, directories?: FileSystemDirectory[], files?: FileSystemFile[]}} FileSystemDirectory */
-/** @typedef {{name: string, extension?: string, size?: number, path?: string}} FileSystemFile */
+/** @typedef {{name: string, extension?: string, size?: number, path?: string, mime?: string}} FileSystemFile */
 
 class FileManager {
     /**

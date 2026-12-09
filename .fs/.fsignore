@@ -1,0 +1,8 @@
+# this is used to just ignore certain files from being in the fs system;
+# it's just for cleanliness
+
+AGENTS.md
+BingSiteAuth.xml
+CNAME
+jsconfig.json
+README.md
