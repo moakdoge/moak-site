@@ -1,3 +1,4 @@
+//@ts-check
 import { terminal, initializeTerminal, ConsoleObject } from "./console.js"
 import { CommandManager } from './commands.js';
 import {getMobile} from "./constants.js";
@@ -6,11 +7,11 @@ import { createWindow, registerWindow, alertUser } from "./window_utils.js";
 /**
  * Dynamically creates, mounts, and initializes a new terminal window.
  *
- * @param {ConsoleObject} terminal
- * @param {number} [options.x=80] - Initial X position.
- * @param {number} [options.y=80] - Initial Y position.
- * @param {CommandManager | null} [copyCommands] - If you want your own set of commands or just to use the default (pass in a commands object to copy from)
- * @returns {{ windowElement: HTMLElement, win: Object }} The created DOM element and registered window instance.
+ * @param {number} [x=80] - Initial X position.
+ * @param {number} [y=80] - Initial Y position.
+ * @param {string} [title="Terminal"] - The window title.
+ * @param {CommandManager | null} [copyCommands=null] - Commands to copy into the new terminal, or null for a new manager.
+ * @returns {Promise<{windowElement: HTMLDivElement, win: void, terminal: ConsoleObject, commands: CommandManager}>} The terminal window and associated objects.
  */
 export async function createTerminalWindow(
     x = 80,
@@ -36,9 +37,15 @@ export async function createTerminalWindow(
         </div>
     `);
 
+    /**
+     * Resizes the terminal and executes a raw prompt input.
+     * @param {string} rawInput - The command input entered by the user.
+     * @returns {Promise<void>}
+     */
     async function submitPrompt(rawInput) {
         await terminal.resizeLog();
-        let success = await windowElement._commands.run(rawInput);
+        const terminalWindow = /** @type {HTMLDivElement & {_commands: CommandManager}} */ (windowElement);
+        let success = await terminalWindow._commands.run(rawInput);
         if (!success) {
             await terminal.raise(rawInput, "Command %s is not found.");
         }
@@ -49,12 +56,12 @@ export async function createTerminalWindow(
 
 
     // 3. Query elements scoped to THIS window instance
-    const titleBar = windowElement.querySelector(".title-bar");
-    const closeButton = windowElement.querySelector(".close-button");
-    const terminalLog = windowElement.querySelector(".term-log");
-    const inputPrompt = windowElement.querySelector(".input");
-    const inputPromptText = windowElement.querySelector(".prompt");
-    const commandInput = windowElement.querySelector(".command-box");
+    const titleBar = /** @type {HTMLDivElement} */ (windowElement.querySelector(".title-bar"));
+    const closeButton = /** @type {HTMLButtonElement} */ (windowElement.querySelector(".close-button"));
+    const terminalLog = /** @type {HTMLDivElement} */ (windowElement.querySelector(".term-log"));
+    const inputPrompt = /** @type {HTMLDivElement} */ (windowElement.querySelector(".input"));
+    const inputPromptText = /** @type {HTMLElement} */ (windowElement.querySelector(".prompt"));
+    const commandInput = /** @type {HTMLInputElement} */ (windowElement.querySelector(".command-box"));
     let terminal = initializeTerminal(terminalLog,inputPrompt, windowElement, inputPromptText, commandInput, submitPrompt);
     // 4. Register window & custom close behavior
     const win = registerWindow(windowElement, titleBar, closeButton);
@@ -65,7 +72,7 @@ export async function createTerminalWindow(
         commands.commands = copyCommands.commands;
     }
     
-    windowElement._commands  = commands;
+    /** @type {HTMLDivElement & {_commands: CommandManager}} */ (windowElement)._commands = commands;
 
 
     // 6. Handle mobile layout & viewport listeners
@@ -82,17 +89,27 @@ export async function createTerminalWindow(
     }
 
     terminal.initPrompt();
+    /**
+     * Focuses the command input when the terminal log is clicked.
+     * @param {MouseEvent} e - The click event.
+     * @returns {void}
+     */
     terminalLog.addEventListener("click", (e) => {
     if (document.activeElement != commandInput) {
         commandInput.focus({ preventScroll: true });
     }
 
 })
+    /**
+     * Executes a command selected from terminal link text.
+     * @param {MouseEvent} e - The window click event.
+     * @returns {Promise<void>}
+     */
     windowElement.addEventListener('click', async (e) => {
-        const cmdElement = e.target.closest('.command-text');
+        const cmdElement = /** @type {Element} */ (e.target).closest('.command-text');
         if (cmdElement) {
             e.preventDefault();
-            const command = cmdElement.dataset.command || cmdElement.textContent;
+            const command = /** @type {HTMLElement & {dataset: DOMStringMap}} */ (cmdElement).dataset.command || cmdElement.textContent;
             commandInput.value = String(command).trim();
             if (getMobile()) {
                 await terminal.toBottom();
@@ -110,6 +127,10 @@ export async function createTerminalWindow(
 let commands;
 export let defaultTerminal = await createTerminalWindow();
 commands = defaultTerminal.commands;
+/**
+ * Returns the current default terminal command manager.
+ * @returns {CommandManager} The default command manager.
+ */
 export let getCommands = () => {return commands;};
 
 

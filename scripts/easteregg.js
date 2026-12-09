@@ -1,3 +1,4 @@
+//@ts-check
 /* purely used for the easter egg lol */
 
 const konamiCode = [
@@ -8,16 +9,27 @@ const konamiCode = [
 let konamiProgress = 0;
 export let rainbowEnabled = false;
 let rainbowProgress = 0;
+/** @type {string | null} */
 let oldValue = null;
 
+/**
+ * Toggles the rainbow text effect and restores or saves the configured text color.
+ * @returns {void}
+ */
 export function toggleRainbow() {
+    // This function was modified by AI.
     rainbowEnabled=!rainbowEnabled;
     if (rainbowEnabled) {
         oldValue = document.documentElement.style.getPropertyValue("--text-color");
-    }else {
+    }else if (oldValue !== null) {
         document.documentElement.style.setProperty("--text-color", oldValue);
     }
 }
+/**
+ * Handles keyboard input and advances the Konami code sequence.
+ * @param {KeyboardEvent} event - The keydown event.
+ * @returns {void}
+ */
 document.addEventListener("keydown", (event) => {
     const key = event.key === "Enter" ? "start" : event.key.toLowerCase();
 
@@ -34,6 +46,11 @@ document.addEventListener("keydown", (event) => {
 });
 
 
+/**
+ * Advances the rainbow text color while the effect is enabled.
+ * @param {number} params - The interval callback argument supplied by setInterval.
+ * @returns {Promise<void>}
+ */
 async function rainbow(params) {
     if (!rainbowEnabled) {
 

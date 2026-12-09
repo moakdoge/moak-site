@@ -56,6 +56,10 @@
         }
         const typingArea = document.getElementById("typing-area");
         if (filePath != null) {
+            /**
+             * Loads the requested file into the notepad textarea.
+             * @returns {Promise<void>}
+             */
             (async () => {
                 await fileManager.init();
                 //console.log(await fileManager.fileExists(filePath), fileManager._fileSystem);

@@ -105,6 +105,11 @@
         let lastAnswer = 0;
         let lastPrompt = "";
 
+        /**
+         * Converts known Easter egg numbers into their display text.
+         * @param {number | string} inp The numeric value or string to format.
+         * @returns {string} The human-readable replacement or original string.
+         */
         function isFunnyNumber(inp) {
             switch(inp) {
                 case 8008:
@@ -126,6 +131,11 @@
 
         const promptObj = document.getElementById("prompt");
         const answerObj = document.getElementById("answer");
+        /**
+         * Evaluates a small arithmetic expression without JavaScript eval.
+         * @param {string} expr The expression to evaluate.
+         * @returns {number | "NaN" | "ERR" | "DIV/0"} The calculated result or an error string.
+         */
         function evaluateMath(expr) {
             /*
                 If you couldn't tell, this is AI. 
@@ -183,10 +193,19 @@
 
             return Number.isNaN(result) ? "ERR" : Math.round(result * 1e3) / 1e3;
         }
+        /**
+         * Renders the calculator expression prompt.
+         * @returns {void}
+         */
         function render() {
             let newPrompt = currentParts.join("");
             promptObj.innerText = newPrompt;
         }
+        /**
+         * Appends an operand or operator to the current expression.
+         * @param {string | number} part The calculator input to append.
+         * @returns {void}
+         */
         function addPart(part) {
             if (!Number.isInteger(parseInt(part)) && currentParts.length == 0 && part != "Ans") {
                 if (part == "√") { // because √ needs to be behind ans
@@ -203,6 +222,10 @@
             currentParts.push(part);
             render();
         }
+        /**
+         * Evaluates the current expression and updates the answer display.
+         * @returns {void}
+         */
         function submit() {
             let prmpt = currentParts.join("");
 
@@ -226,6 +249,10 @@
 
         }   
 
+        /**
+         * Clears the current calculator expression and answer display.
+         * @returns {void}
+         */
         function clearLog() {
             currentParts = [];
             render();
@@ -233,6 +260,10 @@
 
         }
 
+        /**
+         * Removes the final part of the current expression.
+         * @returns {void}
+         */
         function backspace() {
             currentParts.pop();
             render();

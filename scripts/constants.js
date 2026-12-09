@@ -1,13 +1,22 @@
+//@ts-check
 import { fileManager } from "./file_system.js";
 let username = "root";
 let hostname = "moakdoge.dev";
 
 
 const startupTime = new Date();
+/**
+ * Returns the time when the application module started.
+ * @returns {Promise<Date>} The startup date.
+ */
 export async function getStartupTime() {
     return startupTime;
 }
 
+/**
+ * Builds the terminal prompt using the current user, host, and directory.
+ * @returns {Promise<string>} The formatted prompt string.
+ */
 export async function getPrompt() {
     let prompt = `${getUsername()}@${getHostname()}`
     let path = await fileManager.getDirectory();
@@ -16,17 +25,30 @@ export async function getPrompt() {
 }
 
 let mobileUser = window.innerWidth < 720;
+/** @returns {string} The current username. */
 export const getUsername = () => username;
+/** @returns {string} The current hostname. */
 export const getHostname = () => hostname;
+/** @returns {boolean} Whether the viewport is using the mobile layout. */
 export const getMobile = () => mobileUser;
 export const appNames = ["calc", "notepad", "snake"];
 
+/**
+ * Updates the hostname and persists it in a cookie when changed.
+ * @param {string} host - The new hostname.
+ * @returns {void}
+ */
 export function setHostname(host) {
     if (hostname != host) {
       setCookie("hostname", host);
     }
     hostname = host;
 }
+/**
+ * Updates the username and persists it in a cookie when changed.
+ * @param {string} user - The new username.
+ * @returns {void}
+ */
 export function setUsername(user) {
       if (username != user) {
       setCookie("username", user);
@@ -37,16 +59,11 @@ export function setUsername(user) {
 
 export const birthday = new Date("2010-03-17T15:00:04.000Z");
 /**
- * Sets a browser cookie with automatic URL encoding.
- *
- * @param {string} name - The name of the cookie.
- * @param {string} value - The value to store (will be URI-encoded).
- * @param {Object} [options={}] - Optional cookie attributes.
- * @param {number} [options.days] - Expiration in days from now.
- * @param {string} [options.path='/'] - Cookie path.
- * @param {string} [options.domain] - Cookie domain.
- * @param {boolean} [options.secure=true] - Transmit only over HTTPS.
- * @param {'Strict'|'Lax'|'None'} [options.sameSite='Lax'] - SameSite policy.
+ * Sets a URL-encoded browser cookie with optional attributes.
+ * @param {string} name - The cookie name.
+ * @param {string} value - The cookie value.
+ * @param {{days?: number, path?: string, domain?: string, secure?: boolean, sameSite?: 'Strict'|'Lax'|'None'}} [options={}] - Cookie attributes.
+ * @returns {void}
  */
 export function setCookie(name, value, options = {}) {
   const {
@@ -79,6 +96,12 @@ export function setCookie(name, value, options = {}) {
  * @param {*} [defaultValue=null] - Fallback value if the cookie does not exist.
  * @returns {string|*} The decoded cookie value, or defaultValue if not found.
  */
+/**
+ * Retrieves and URL-decodes a browser cookie by name.
+ * @param {string} name - The cookie name.
+ * @param {*} [defaultValue=null] - The fallback value when absent.
+ * @returns {string|*} The decoded cookie value or fallback.
+ */
 export function getCookie(name, defaultValue = null) {
   const encodedName = `${encodeURIComponent(name)}=`;
   const cookies = document.cookie ? document.cookie.split('; ') : [];
@@ -96,6 +119,11 @@ export function getCookie(name, defaultValue = null) {
 setUsername(getCookie("username", username));
 setHostname(getCookie("hostname", hostname));
 
-addEventListener("resize", function (e) {
+/**
+ * Updates the mobile layout flag when the browser viewport is resized.
+ * @param {UIEvent} event - The resize event.
+ * @returns {void}
+ */
+addEventListener("resize", function (event) {
   mobileUser = window.innerWidth < 720;
 })

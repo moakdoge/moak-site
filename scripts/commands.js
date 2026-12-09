@@ -5,9 +5,9 @@ import { ConsoleObject } from "./console.js";
 import { CommandContext } from "./ctx.js";
 
 export class CommandManager {
-    /** 
-     * Manages commands. Shocker.
-     * @param {ConsoleObject} term 
+    /**
+     * Creates a command manager associated with a terminal.
+     * @param {ConsoleObject} term - The terminal used to execute commands.
      */
     constructor(term) {
         /** @type {MainCommand[]} */
@@ -17,14 +17,13 @@ export class CommandManager {
     }
 
     /**
-     * Registers a core command with a callback.
-     * @param {string} author 
-     * @param {(ctx: CommandContext) => void | Promise<void>} callback
-     * @param {string} description
-     * @param {boolean} [hidden=false] 
-     * @param {string} name  
-        *
-     }} callback 
+     * Registers a core command and stores it in the command list.
+     * @param {string} name - The command name.
+     * @param {string} description - A description of the command.
+     * @param {string} author - The command author.
+     * @param {(ctx: CommandContext) => void | Promise<void>} callback - Executes the command.
+     * @param {boolean} [hidden=false] - Whether the command is hidden from listings.
+     * @returns {Promise<void>}
      */
     async register(name, description, author, callback, hidden = false) {
         let tmpCommand = new MainCommand(name, description, author, callback, hidden);
@@ -32,12 +31,13 @@ export class CommandManager {
     }
 
     /**
-     * Registers a pure text command. Useful for joke commands.
-     * @param {string} content
-     * @param {string} name 
-     * @param {boolean} [hidden=true] 
-     * @param {string} [author="N/A"] 
-     * @param {string} [description="We don't know..."] 
+     * Registers a command that prints or expands static text.
+     * @param {string} name - The command name.
+     * @param {string} content - Text or a message identifier to display.
+     * @param {boolean} [hidden=true] - Whether the command is hidden from listings.
+     * @param {string} [description="We don't know..."] - A description of the command.
+     * @param {string} [author="N/A"] - The command author.
+     * @returns {Promise<void>}
      */
     async registerText(name, content, hidden = true, description = "We don't know...", author = "N/A") {
         if (content.startsWith("$message")) {
@@ -48,7 +48,11 @@ export class CommandManager {
         }
         let term = this.terminal
         
-        /** @param {CommandManager} ctx */
+        /**
+         * Prints the registered text through the command context terminal.
+         * @param {CommandManager} ctx - The command manager passed to the callback.
+         * @returns {Promise<void>}
+         */
         async function callback(ctx) {
             await ctx.terminal.print(content);
         }
@@ -58,9 +62,9 @@ export class CommandManager {
     }
 
     /**
-     * 
-     * @param {string} cmd
-     * @return {Promise<MainCommand | null>}
+     * Finds a command by its name or an alias.
+     * @param {string} cmd - The command name or alias to find.
+     * @returns {Promise<MainCommand | null>} The matching command, or null when absent.
      */
     async find(cmd) {
         for (let i = 0; i < this.commands.length; i++) {
@@ -75,9 +79,10 @@ export class CommandManager {
         return null;
     }
     /**
-     * Creates an alias for a certain command.
-     * @param {string} alias 
-     * @param {string} command 
+     * Adds an alias to an existing command.
+     * @param {string} alias - The alias to add.
+     * @param {string} command - The command name to update.
+     * @returns {Promise<void>}
      */
     async createAlias(alias, command) {
         let found = await this.find(command);
@@ -87,11 +92,12 @@ export class CommandManager {
     }
 
 
-    /** 
-      *  @param {string[]} args
-      *  @param {Boolean} [addToHistory=true]
-      *  @returns {Promise<boolean>}
-    */
+    /**
+     * Resolves and executes a parsed command invocation.
+     * @param {string[]} args - Parsed command name and arguments.
+     * @param {boolean} [addToHistory=true] - Whether to append the invocation to history.
+     * @returns {Promise<boolean>} Whether a matching command was executed.
+     */
     async #run(args, addToHistory = true) {
         let commandName = args[0];
         if (addToHistory) {
@@ -114,10 +120,10 @@ export class CommandManager {
 
 
     /**
-     * 
-     * @param {string} input 
-     * @param {boolean} [addToHistory=true] 
-     * @returns {Promise<boolean>}
+     * Parses and executes a raw command input string.
+     * @param {string} input - The raw command input.
+     * @param {boolean} [addToHistory=true] - Whether to append the invocation to history.
+     * @returns {Promise<boolean>} Whether a matching command was executed.
      */
     async run(input, addToHistory = true) {
         let parts = await strutils.processCommandInput(input);

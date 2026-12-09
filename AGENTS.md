@@ -6,6 +6,6 @@ The above do not apply if all you are doing is:
  - docstring generation
  - type generation (/** @type */)
 
-If you generate a docstring, as a seperate comment underneath the main JSDoc comment put "This description was made by AI." This does NOT count as a modification, so do NOT mark it as modified; instead, just mark it as an AI description.
+If you generate a docstring OR a type, you are not required to document it. If it changes logic at all, however, you mark it as "modified by ai". 
 
-You are not to do major refactors. Bug fixing and minor functions if requested are okay, but rewriting or creating substantial amounts of code is prohibited.
+You are not to do major refactors. Bug fixing and minor functions if requested are okay, but rewriting or creating substantial amounts of code is prohibited. Make sure to follow the comment rules above.

@@ -9,12 +9,22 @@ let cachedMessages = {};
 /**
  * @param {string} content
  * @param {boolean} mobileUser
- * @returns {Promise<string>}
+ * @returns {Promise<string>} The formatted HTML string.
  */
 async function _formatString(content, mobileUser=false) {
-    /** @type {string[]}*/
+    /** @type {string[]} */
     const asciiArtBlocks = [];
+    /**
+     * Creates a placeholder for an extracted ASCII-art block.
+     * @param {number} index - The block index.
+     * @returns {string} The placeholder token.
+     */
     const asciiArtToken = (/** @type {number} */ index) => `@@ASCII_ART_BLOCK_${index}@@`;
+    /**
+     * Escapes HTML-sensitive characters in a string.
+     * @param {string} value - The value to escape.
+     * @returns {string} The escaped value.
+     */
     const escapeHtml = (/** @type {string} */ value) => value
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
@@ -86,7 +96,7 @@ async function _formatString(content, mobileUser=false) {
 /**
  * @param {string} content
  * @param {boolean} mobileUser
- * @returns {Promise<string>}
+ * @returns {Promise<string>} The formatted HTML string.
  */
 export async function formatString(content, mobileUser=false) {
     return await _formatString(content, mobileUser);
@@ -94,7 +104,8 @@ export async function formatString(content, mobileUser=false) {
 
 /**
  * @param {string} name
- * @param {() => string | number | Promise<string | number>} callback
+ * @param {() => string | number | Promise<string | number>} callback - Produces the variable value.
+ * @returns {void}
  */
 export function registerStringVariable(name, callback) {
     stringVariables[name] = async () => String(await callback());
@@ -104,7 +115,7 @@ export function registerStringVariable(name, callback) {
 /**
  * 
  * @param {string} messageId
- * @returns {Promise<string>}
+ * @returns {Promise<string>} The loaded message text.
  */
 export async function loadMessage(messageId) {
     if (cachedMessages[messageId] !== undefined) {

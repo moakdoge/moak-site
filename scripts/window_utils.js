@@ -1,8 +1,24 @@
+//@ts-check
 import { getMobile } from "./constants.js";
+/**
+ * Waits for the requested number of milliseconds.
+ * @param {number} ms - Delay length in milliseconds.
+ * @returns {Promise<void>} Resolves after the delay.
+ */
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** @type {HTMLDivElement[]} */
 export let windowElements = [];
-const mainBody = document.getElementById("main-body");
-export async function createWindow(w = "fit-content", h = "fit-content", title, closeCallback) {
+const mainBody = /** @type {HTMLElement} */ (document.getElementById("main-body"));
+/**
+ * Creates and mounts a draggable window element.
+ * @param {string | number} [w="fit-content"] - Window width or "fit-content".
+ * @param {string | number} [h="fit-content"] - Window height or "fit-content".
+ * @param {string} title - The window title.
+ * @param {(() => boolean | void) | null} [closeCallback=null] - Optional close-veto callback.
+ * @returns {Promise<HTMLDivElement>} The created window element.
+ */
+export async function createWindow(w = "fit-content", h = "fit-content", title = "", closeCallback) {
+    // This function was modified by AI.
     const newElement = document.createElement("div");
     newElement.className = "window";
     newElement.style.width = `${String(w)}%`;
@@ -37,7 +53,17 @@ export async function createWindow(w = "fit-content", h = "fit-content", title, 
 
 
 
+/**
+ * Registers dragging, focus, and close behavior on a window.
+ * @param {HTMLDivElement} windowElement - The window element.
+ * @param {HTMLDivElement} titleBar - The draggable title bar.
+ * @param {HTMLButtonElement} closeButton - The close button.
+ * @param {(() => boolean | void) | null} [closeCallback=null] - Optional close-veto callback.
+ * @returns {void}
+ */
 export function registerWindow(windowElement, titleBar, closeButton, closeCallback) {
+    // This function was modified by AI.
+    /** @type {{x: number, y: number} | null} */
     let dragOffset = null;
 
     windowElements.push(windowElement);
@@ -51,6 +77,10 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
         titleBar.style.cursor = "grabbing";
     });
 
+    /**
+     * Brings the window to the front and unfocuses other windows.
+     * @returns {void}
+     */
     function focusWindow() {
         const windowIndex = windowElements.indexOf(windowElement);
         if (windowIndex !== -1) {
@@ -69,11 +99,16 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
         }
     }
 
+    /**
+     * Requests and performs the window close operation.
+     * @returns {void}
+     */
     function closeWindow() {
+        // This function was modified by AI.
         let doClose = true;
         if (closeCallback != undefined && closeCallback != null) {
             try {
-                doClose = closeCallback();
+                doClose = closeCallback() !== false;
             } catch (c) {
                 console.error(c);
                 doClose = false;
@@ -92,13 +127,13 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
             windowElement.remove();
             const lastFocusedWindow = windowElements[windowElements.length - 1];
             if (lastFocusedWindow) {
-                lastFocusedWindow._focus();
+                /** @type {HTMLDivElement & {_focus: () => void}} */ (lastFocusedWindow)._focus();
             }
         }
 
     }
-    windowElement._focus = focusWindow;
-    windowElement._close = closeWindow;
+    /** @type {HTMLDivElement & {_focus: () => void, _close: () => void}} */ (windowElement)._focus = focusWindow;
+    /** @type {HTMLDivElement & {_focus: () => void, _close: () => void}} */ (windowElement)._close = closeWindow;
     windowElement.addEventListener("pointerdown", (e) => {
         focusWindow()
     })
@@ -127,6 +162,11 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
         windowElement.style.top = `${e.clientY - dragOffset.y}px`;
     });
 
+    /**
+     * Stops a title-bar drag operation.
+     * @param {PointerEvent} e - The pointer release or cancellation event.
+     * @returns {void}
+     */
     const stopDragging = (e) => {
         dragOffset = null;
         titleBar.releasePointerCapture?.(e.pointerId);
@@ -137,9 +177,20 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
     titleBar.addEventListener("pointercancel", stopDragging);
 
 }
+/**
+ * Creates an alert window and optionally waits until it closes.
+ * @param {string} title - The alert title.
+ * @param {string} message - HTML message content.
+ * @param {boolean} [blocking=false] - Whether to await window closure.
+ * @returns {Promise<boolean>} True immediately for nonblocking alerts or after closure.
+ */
 export async function alertUser(title, message, blocking = false) {
     let onFinish;
     const closedPromise = new Promise((resolve) => {
+        /**
+         * Resolves the alert closure promise.
+         * @returns {boolean} True to allow the window to close.
+         */
         onFinish = () => {
             resolve(true);
             return true;
@@ -167,6 +218,12 @@ export async function alertUser(title, message, blocking = false) {
 }
 
 
+/**
+ * Opens an image in a fitted window.
+ * @param {string} title - The window title.
+ * @param {string} image - The image URL.
+ * @returns {Promise<void>}
+ */
 export async function showImage(title, image) {
     let win = await createWindow("fit-content", "fit-content", title);
     let imag = document.createElement("img");
@@ -185,6 +242,12 @@ export async function showImage(title, image) {
  * 
  * @param {string} appName 
  */
+/**
+ * Loads an app page and mounts it in an iframe window.
+ * @param {string} appName - The app directory name.
+ * @param {Record<string, string>} [args={}] - Query string parameters.
+ * @returns {Promise<HTMLDivElement>} The created app window.
+ */
 export async function launchApp(appName, args = {}) {
     const query = new URLSearchParams(args).toString();
     const appUrl = `/apps/${appName}.html${query ? `?${query}` : ""}`;
@@ -198,17 +261,17 @@ export async function launchApp(appName, args = {}) {
     const title = page.title;
     let sizeX = "fit-content";
     let sizeY = "fit-content";
-    const supportsMobile = page.querySelector('meta[name="supports-mobile"]')?.content === "true";
+    const supportsMobile = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="supports-mobile"]'))?.content === "true";
 
     if (getMobile()) {
         if (!supportsMobile) {
             throw new Error(`Hey, ${appName} doesn't support mobile yet, sorry! Try on computer instead.`);
         }
-        sizeX = page.querySelector('meta[name="mobile-width"]')?.content || page.querySelector('meta[name="win-width"]')?.content || sizeX;
-        sizeY = page.querySelector('meta[name="mobile-height"]')?.content || page.querySelector('meta[name="win-height"]')?.content || sizeY;
+        sizeX = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="mobile-width"]'))?.content || /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-width"]'))?.content || sizeX;
+        sizeY = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="mobile-height"]'))?.content || /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-height"]'))?.content || sizeY;
     } else {
-        sizeX = page.querySelector('meta[name="win-width"]')?.content || sizeX;
-        sizeY = page.querySelector('meta[name="win-height"]')?.content || sizeY;
+        sizeX = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-width"]'))?.content || sizeX;
+        sizeY = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-height"]'))?.content || sizeY;
     }
 
     const fr = document.createElement("iframe");

@@ -5,25 +5,24 @@ export class ConsoleObject {
     /**
      * Creates a terminal console and wires its input events.
      * @param {HTMLDivElement} logElement The element that contains rendered log entries.
-     * @param {HTMLTextAreaElement} inputPrompt The container element for command input.
+     * @param {HTMLDivElement} inputPrompt The container element for command input.
      * @param {HTMLDivElement} windowElement The terminal window element.
      * @param {HTMLElement} inputPromptText The element that renders the active prompt.
-     * @param {HTMLTextAreaElement} commandInput The textarea used to enter commands.
+     * @param {HTMLInputElement} commandInput The textarea used to enter commands.
      * @param {(rawInput: string) => (void|Promise<void>)} onEnter Handles an entered command.
      */
-    // This description was made by AI.
     constructor(logElement, inputPrompt, windowElement, inputPromptText, commandInput, onEnter) {
         /** @type {string[]} */
         this.logs = [];
         /** @type {HTMLDivElement} */
         this.logElement = logElement;
-        /** @type {HTMLTextAreaElement} */
+        /** @type {HTMLDivElement} */
         this.inputElement = inputPrompt;
         /** @type {HTMLDivElement} */
         this.windowElement = windowElement;
         /** @type {HTMLElement} */
         this.promptTextElement = inputPromptText;
-        /** @type {HTMLTextAreaElement} */
+        /** @type {HTMLInputElement} */
         this.commandInput = commandInput;
         /** @type {string[]} */
         this.commandHistory = [];
@@ -62,7 +61,6 @@ export class ConsoleObject {
      * @param {boolean} [raw=false] Whether to render content as plain text with preserved whitespace.
      * @returns {void}
      */
-    // This description was made by AI.
     #createLogObject(content, raw=false) {
         let fixed_content = content;
         this.logs.push(content);
@@ -86,7 +84,6 @@ export class ConsoleObject {
      * @param {string} [content=""] Command content to append after the prompt.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async #printPrompt(content=""){
         let combined = `&&${await this.getPrompt()}${content || this.commandInput.value}&&`;
         await this.#printRaw(combined);
@@ -98,7 +95,6 @@ export class ConsoleObject {
      * @param {string} content The formatted string to print.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async #printRaw(content) {
         const formattedContent = await strutils.formatString(content);
         this.#createLogObject(formattedContent);
@@ -109,7 +105,6 @@ export class ConsoleObject {
      * @param {string} content The message to print.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async print(content) {
        await this.#printRaw(content);
     }
@@ -119,7 +114,6 @@ export class ConsoleObject {
      * @param {string} content The error message to print.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async error(content) {
         const error = content;
         const combined = `<span style="color: red;">${error}</span>`;
@@ -132,7 +126,6 @@ export class ConsoleObject {
      * @param {string} error The error template to format.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async raise(subfill, error) {
         await this.error(error.replaceAll("%s", subfill));
     }
@@ -140,7 +133,6 @@ export class ConsoleObject {
      * Removes all log entries while preserving the command input element.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async clear() {
         for (let i = this.logElement.children.length - 1; i >= 0; i--) {
             let child = this.logElement.children[i];
@@ -155,7 +147,6 @@ export class ConsoleObject {
      * Resizes the terminal window to fit a mobile visual viewport.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async resizeLog() {
         if (!getMobile()) {
             return;
@@ -175,7 +166,6 @@ export class ConsoleObject {
      * Resizes command input to fit its value and keeps the log scrolled to the bottom.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async #resizeCommandInput() {
         this.commandInput.style.width = Math.max(this.commandInput.value.length, 1) + "ch";
         await this.resizeLog();
@@ -186,7 +176,6 @@ export class ConsoleObject {
      * Scrolls the log container to its newest entry on the next animation frame.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async toBottom() {
         requestAnimationFrame(() => {
             this.logElement.scrollTop = this.logElement.scrollHeight;
@@ -197,7 +186,6 @@ export class ConsoleObject {
      * Gets the prompt string for the terminal.
      * @returns {Promise<string>} The prompt text to display.
      */
-    // This description was made by AI.
     async getPrompt() {
         return await getPrompt();
     }
@@ -206,7 +194,6 @@ export class ConsoleObject {
      * Prints the current prompt and command as an entered log line.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async clearPrompt() {
         //For now, this'll just handle the equivalent of an enter
         await this.resizeLog();
@@ -218,7 +205,6 @@ export class ConsoleObject {
      * Restores the prompt and command input, including command-history navigation.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async initPrompt() {
         this.promptTextElement.textContent = await this.getPrompt();
         this.commandInput.value = "";
@@ -241,7 +227,6 @@ export class ConsoleObject {
      * @param {string} content The raw command text entered by the user.
      * @returns {Promise<void>}
      */
-    // This description was made by AI.
     async prompt(content) {
         if (this.isRunning) {
             return;
@@ -272,14 +257,13 @@ export let terminal;
 /**
  * Initializes the global terminal object and returns it.
  * @param {HTMLDivElement} logElement The element that contains rendered log entries.
- * @param {HTMLTextAreaElement} inputPrompt The container element for command input.
+ * @param {HTMLDivElement} inputPrompt The container element for command input.
  * @param {HTMLDivElement} windowElement The terminal window element.
  * @param {HTMLElement} inputPromptText The element that renders the active prompt.
- * @param {HTMLTextAreaElement} commandInput The textarea used to enter commands.
+ * @param {HTMLInputElement} commandInput The input used to enter commands.
  * @param {(rawInput: string) => (void|Promise<void>)} onEnter Handles an entered command.
  * @returns {ConsoleObject} The initialized console object.
  */
-// This description was made by AI.
 export function initializeTerminal(
     logElement,
     inputPrompt,

@@ -1,14 +1,12 @@
 So about AI use on this website:
 
-This website has 99% human generated code. AI was only used for:
- - Rewriting the hundreds of functions that make up the command subsystem from sync to async; I could've done this, but it's just boring
-(For context, I'm talking about literally just doing `async function ()` over `function ()`; All the actual async porting was done by me.)
- - I used AI to generate the regexes that handle the custom formatting in the output
- - AI was also used to make the ascii blocks work; so they hide on mobile (It's just a part of the regexes lol)
- - AI was used for some of the type hinting; I don't normally code in JS and this is my first project which actually used //@ts-check so I needed help
- - AI was used to document some functions and generate JSDocs; It didn't write the functions themselves, but was used to write better documentation then I could.
- - AI was used to create the switch inside /scripts/ui/components.js; This functionality is currently unused. I designed the actual mechanism and AI just generated the boilerplate.
+I did not AI generate this website. AI was used for a couple of minor things:
+ - almost all of the documentation AND the typing was done with AI (like type hints)
+ - it generated regexes for me
+ - it fixed minor bugs for me
 
-AI is a tool. I don't fully vibe code apps (that go to the public.. Look, I can be lazy too) that go under my name. All of my projects are human made with minor bits of AI assistance on boilerplate or documentation.
-If you seriously hate AI enough to start hating on my app for using these extremey minor uses, get off my website.
-All of AI's use is documented via comments inside of the code. It's also not responsible for major refactors.
+(almost) all AI modified functions have comments saying if they're AI modified;
+some may be missing because I added that functionality later on.
+
+Assume all the documentation is made by AI. Assume the actual code was not made by AI unless it's marked as so.
+But no art, public facing text, or assets were made with AI.
