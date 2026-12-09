@@ -356,6 +356,14 @@ export async function launchApp(appName, args = {}) {
 
 
 function ret(iframe, value=undefined) {
+    if (iframe == undefined) {
+        console.warn("iframe is null, ignoring return!");
+        return;
+    }
+    if (iframe.port == undefined) {
+        console.warn("iframe port 2 is null, ignoring return!");
+        return;
+    }
     iframe.port?.postMessage({
         type: "moakdoge:return",
         value: value

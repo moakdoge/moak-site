@@ -113,7 +113,13 @@
         }
 
     
-        document.body.addEventListener("click", (e) => {
+        document.body.addEventListener("click", async (e) => {
+            if (e.target?.classList.contains("command-link")) {
+                let cmd = e.target.innerText;
+                console.log(cmd);
+                terminal.commandInput.value = cmd;
+                terminal.prompt(cmd);
+            }
             commandInput.focus();
         });
 

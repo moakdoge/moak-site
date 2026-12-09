@@ -28,7 +28,6 @@ async function getResponse() {
 
     return await new Promise((resolve) => {
         let eventListener = (event) => {
-            console.log("got event: ", event);
             if (event.data?.type == "moakdoge:return") {
                 responsePort.removeEventListener("message", eventListener);
                 resolve(event.data.value);
