@@ -34,6 +34,10 @@ async function getResponse() {
             }
         }
         responsePort.addEventListener("message", eventListener);
+        setTimeout(() => {
+            throw new Error("timeout!");
+            resolve(null);
+        }, 5000)
     });
 }
 
