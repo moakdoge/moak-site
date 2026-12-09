@@ -31,7 +31,7 @@ export const getUsername = () => username;
 export const getHostname = () => hostname;
 /** @returns {boolean} Whether the viewport is using the mobile layout. */
 export const getMobile = () => mobileUser;
-export const appNames = ["calc", "notepad", "snake"];
+export const appNames = ["calc", "notepad", "snake", "terminal"];
 
 /**
  * Updates the hostname and persists it in a cookie when changed.

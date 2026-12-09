@@ -9,3 +9,6 @@ The above do not apply if all you are doing is:
 If you generate a docstring OR a type, you are not required to document it. If it changes logic at all, however, you mark it as "modified by ai". 
 
 You are not to do major refactors. Bug fixing and minor functions if requested are okay, but rewriting or creating substantial amounts of code is prohibited. Make sure to follow the comment rules above.
+
+When you write a function or modify a function, put what changed:
+like this: "// ai-fix: checked for null"

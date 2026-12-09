@@ -1,6 +1,8 @@
 //@ts-check
 /* purely used for the easter egg lol */
 
+import { broadcastTextColor } from "./window_utils.js";
+
 const konamiCode = [
     "arrowup", "arrowup", "arrowdown", "arrowdown",
     "arrowleft", "arrowright", "arrowleft", "arrowright",
@@ -23,6 +25,7 @@ export function toggleRainbow() {
         oldValue = document.documentElement.style.getPropertyValue("--text-color");
     }else if (oldValue !== null) {
         document.documentElement.style.setProperty("--text-color", oldValue);
+        broadcastTextColor(oldValue);
     }
 }
 /**
@@ -52,6 +55,7 @@ document.addEventListener("keydown", (event) => {
  * @returns {Promise<void>}
  */
 async function rainbow(params) {
+    // This function was modified by AI.
     if (!rainbowEnabled) {
 
         return;
@@ -62,6 +66,7 @@ async function rainbow(params) {
         rainbowProgress = 0;
     }
     document.documentElement.style.setProperty("--text-color", hsvStr);
+    broadcastTextColor(hsvStr);
 
 }
 

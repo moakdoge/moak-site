@@ -8,7 +8,32 @@ import { getMobile } from "./constants.js";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** @type {HTMLDivElement[]} */
 export let windowElements = [];
-const mainBody = /** @type {HTMLElement} */ (document.getElementById("main-body"));
+const mainBody = /** @type {HTMLElement} */ (document.getElementById("main-body") ?? document.body);
+
+const textColorMessageType = "moakdoge:text-color";
+
+/**
+ * Sends the current text color to same-origin app iframes.
+ * @param {string} [color] - Optional text color override.
+ * @returns {void}
+ */
+export function broadcastTextColor(color) {
+    const textColor = color ?? getComputedStyle(document.documentElement).getPropertyValue("--text-color").trim();
+    for (const iframe of document.querySelectorAll("iframe")) {
+        iframe.contentWindow?.postMessage({ type: textColorMessageType, color: textColor }, "*");
+    }
+}
+
+if (window.parent === window) {
+    window.addEventListener("message", (event) => {
+        if (event.data?.type === "moakdoge:request-text-color") {
+            broadcastTextColor();
+        }
+    });
+
+    const textColorObserver = new MutationObserver(() => broadcastTextColor());
+    textColorObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+}
 /**
  * Creates and mounts a draggable window element.
  * @param {string | number} [w="fit-content"] - Window width or "fit-content".
@@ -19,6 +44,7 @@ const mainBody = /** @type {HTMLElement} */ (document.getElementById("main-body"
  */
 export async function createWindow(w = "fit-content", h = "fit-content", title = "", closeCallback) {
     // This function was modified by AI.
+    // ai-fix: mount into document.body when the app iframe has no main-body element
     const newElement = document.createElement("div");
     newElement.className = "window";
     newElement.style.width = `${String(w)}%`;
@@ -249,6 +275,7 @@ export async function showImage(title, image) {
  * @returns {Promise<HTMLDivElement>} The created app window.
  */
 export async function launchApp(appName, args = {}) {
+    // This function was modified by AI.
     const query = new URLSearchParams(args).toString();
     const appUrl = `/apps/${appName}.html${query ? `?${query}` : ""}`;
     const response = await fetch(appUrl);
@@ -277,11 +304,36 @@ export async function launchApp(appName, args = {}) {
     const fr = document.createElement("iframe");
     fr.style.width = sizeX;
     fr.style.height = sizeY;
+    let old = fr.style.display;
+    fr.style.display = "none";
     const win = await createWindow(sizeX, sizeY, title);
     win.appendChild(fr);
     await new Promise((resolve) => {
         fr.addEventListener("load", resolve, { once: true });
         fr.src = appUrl;
     });
+
+    try {
+        const childDocument = fr.contentDocument;
+        if (childDocument) {
+            const receiver = childDocument.createElement("script");
+            receiver.textContent = `
+                (() => {
+                    window.addEventListener("message", (event) => {
+                        if (event.data?.type === "moakdoge:text-color") {
+                            document.documentElement.style.setProperty("--text-color", event.data.color);
+                        }
+                    });
+                    window.parent.postMessage({ type: "moakdoge:request-text-color" }, "*");
+                })();
+            `;
+            childDocument.documentElement.appendChild(receiver);
+            broadcastTextColor();
+        }
+    } catch (error) {
+        // Cross-origin iframes cannot receive or expose CSS variables.
+    }
+
+    fr.style.display = old;
     return win;
 }

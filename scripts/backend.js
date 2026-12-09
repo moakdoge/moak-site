@@ -123,15 +123,5 @@ export async function createTerminalWindow(
     return {windowElement: windowElement, win:win, terminal:terminal, commands: commands};
 }
 
-/** @type {CommandManager} */
-let commands;
-export let defaultTerminal = await createTerminalWindow();
-commands = defaultTerminal.commands;
-/**
- * Returns the current default terminal command manager.
- * @returns {CommandManager} The default command manager.
- */
-export let getCommands = () => {return commands;};
-
 
 
