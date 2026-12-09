@@ -9,4 +9,5 @@ Contact:  |socials|
 Other:    |help|
 
 
-To start, type "|whoami|".
+Try out some of the apps located above!
+Some of the apps are: |calc|, |notepad|.

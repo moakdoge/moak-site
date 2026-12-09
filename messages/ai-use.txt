@@ -10,4 +10,5 @@ This website has 99% human generated code. AI was only used for:
  - AI was used to create the switch inside /scripts/ui/components.js; This functionality is currently unused. I designed the actual mechanism and AI just generated the boilerplate.
 
 AI is a tool. I don't fully vibe code apps (that go to the public.. Look, I can be lazy too) that go under my name. All of my projects are human made with minor bits of AI assistance on boilerplate or documentation.
-If you seriously hate AI enough to start hating on my app for using these extremey minor uses, go fuck yourself.
+If you seriously hate AI enough to start hating on my app for using these extremey minor uses, get off my website.
+All of AI's use is documented via comments inside of the code. It's also not responsible for major refactors.
