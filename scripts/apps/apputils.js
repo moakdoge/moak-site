@@ -1,5 +1,7 @@
 // @ts-check
 
+
+import { ActiveApp } from "./activeapp.js";
 /** 
  * @typedef {Object} Size2D
  * @property {number | string} width
@@ -13,6 +15,51 @@
  * @property {string} title
  * @property {string} name
 */
+
+/**
+ * @typedef {Object} MessageContext
+ * @property {ActiveApp} app
+ * @property {any} args
+ */
+
+
+/**
+ * @typedef {(ctx: MessageContext) => Promise<any>} MessageCallback
+ */
+/** 
+ * @typedef {Object} MessageCallbackObject
+ * @property {string} message
+ * @property {MessageCallback} callback
+ */
+
+/** 
+ * @type {Record<string, MessageCallbackObject>}
+ */
+let callbackMessages = {};
+
+/**
+ * @param {string} message
+ * @param {MessageCallback} callback
+ */
+export function createCallback(message, callback) {
+    callbackMessages[message] = {
+        message: message,
+        callback: callback
+    };
+
+    return callback;
+}
+
+/**
+ * 
+ * @param {string} message 
+ * @returns {MessageCallbackObject?}
+ */
+export function getCallback(message) {
+    return callbackMessages[message];
+}
+
+
 
 import { getMobile } from "../constants.js";
 

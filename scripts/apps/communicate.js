@@ -8,17 +8,24 @@
 /** @type {MessagePort} */
 let portTo = null;
 
+/**
+ * 
+ * @param {string} name 
+ * @param {any} params 
+ * @returns {Promise<any>}
+ */
 async function post(name, params = {}) {
     // This function was modified by AI.
     // ai-fix: support messages without a payload
+    let randomID = crypto.randomUUID();
     if (portTo != null) {
-        portTo.postMessage({ ...params, type: name });
+        portTo.postMessage({ ...params, type: name, id: randomID});
     }
 
-    return await getResponse();
+    return await getResponse(randomID);
 }
 
-async function getResponse() {
+async function getResponse(randomID) {
     // This function was modified by AI.
     // ai-fix: resolve from the message-port response and reject when disconnected
     const responsePort = portTo;
@@ -26,18 +33,22 @@ async function getResponse() {
         throw new Error("Message channel is not connected");
     }
 
+    
     return await new Promise((resolve) => {
+        let timeout = setTimeout(() => {
+            throw new Error("timeout!");
+        }, 5000);
+
         let eventListener = (event) => {
-            if (event.data?.type == "moakdoge:return") {
+            console.log(randomID, event.data);
+            if (event.data?.type == "moakdoge:return" && event.data?.id == randomID) {
                 responsePort.removeEventListener("message", eventListener);
                 resolve(event.data.value);
+                clearTimeout(timeout);
             }
         }
         responsePort.addEventListener("message", eventListener);
-        setTimeout(() => {
-            throw new Error("timeout!");
-            resolve(null);
-        }, 5000)
+
     });
 }
 
@@ -72,6 +83,7 @@ window.addEventListener("message", (event) => {
     // ai-fix: use the single transferred endpoint for two-way communication
     if (event.data?.type == "moakdoge:connect-message-channel") {
         /** @type {MessagePort} */
+
         let port = event.data.port;
         port.onmessage=onRecieve;
         portTo = port;

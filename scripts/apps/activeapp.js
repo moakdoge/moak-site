@@ -27,8 +27,6 @@ export class ActiveApp {
         this.channel = new MessageChannel();
         /** @type {string} */
         this.uuid = crypto.randomUUID();
-        /** @type {Record<string, (event: MessageEvent) => any>} */
-        this.recieveCallbacks = {};
     }
 
     /**
@@ -40,13 +38,6 @@ export class ActiveApp {
         return appUrl;
     }
 
-    /**
-     * @param {string} event
-     * @param {(event: MessageEvent) => any} callback
-     */
-    #registerCallback(event, callback) {
-        this.recieveCallbacks[event] = callback;
-    }
 
     async init() {
         // This function was modified by AI.
@@ -63,18 +54,26 @@ export class ActiveApp {
     }
 
     #registerEvents() {
+        // This function was modified by AI.
+        // ai-fix: preserve the ActiveApp receiver for incoming messages
         this.iframe.contentWindow?.postMessage({
             type: "moakdoge:connect-message-channel",
             port: this.channel.port2
         }, "*", [this.channel.port2]);
 
-        this.channel.port1.onmessage = this.#onMessage;
+        this.channel.port1.onmessage = (event) => this.#onMessage(event);
     }
 
-    async #return(value) {
-        this.channel.port2.postMessage({
+    /**
+     * Returns to an iframe call.
+     * @param {any} value 
+     * @param {string} id 
+     */
+    async #return(value, id) {
+        this.channel.port1.postMessage({
             type: "moakdoge:return",
-            value: value
+            value: value,
+            id: id
         });
     }
     /**
@@ -82,11 +81,20 @@ export class ActiveApp {
      * @param {MessageEvent} event 
      */
     async #onMessage(event) {
-        console.log("recieved!", event);
-
-        if (this.recieveCallbacks[event.type]) {
-            await this.#return(this.recieveCallbacks[event.type](event));
+        const id = event.data.id;
+        const type = event.data.type;
+        const callback = apputils.getCallback(type);
+        if (callback) {
+            let content = await callback.callback({
+                app: this,
+                args: event.data
+            });
+            await this.#return(content, id);
+            return;
         }
+        console.warn(`Could not find a callback for message: ${type}`);
+        await this.#return(undefined, id);
+
     }
 
 

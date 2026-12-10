@@ -348,20 +348,7 @@ export async function launchApp(appName, args = {}) {
 }
 
 
-function ret(iframe, value=undefined) {
-    if (iframe == undefined) {
-        console.warn("iframe is null, ignoring return!");
-        return;
-    }
-    if (iframe.port == undefined) {
-        console.warn("iframe port 2 is null, ignoring return!");
-        return;
-    }
-    iframe.port?.postMessage({
-        type: "moakdoge:return",
-        value: value
-    });
-}
+/*
 window.addEventListener("message", async (event) => {
     // This function was modified by AI.
     // ai-fix: answer rainbow-state requests through connected app ports
@@ -394,3 +381,4 @@ window.addEventListener("message", async (event) => {
     await ret(iframe);
 
 });
+*/
