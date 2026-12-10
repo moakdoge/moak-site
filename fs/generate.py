@@ -214,7 +214,7 @@ def main():
     
 
 
-    with open(root / ".fs" / "fs-metadata.json", "w") as f:
+    with open(root / "fs" / "fs-metadata.json", "w") as f:
         json.dump(files.to_json(),f, indent=2)
         
 

@@ -80,6 +80,40 @@
       "directories": []
     },
     {
+      "name": "fs",
+      "files": [
+        {
+          "name": "generate.py",
+          "extension": ".py",
+          "size": 6793,
+          "path": "fs/generate.py",
+          "mime": "text/x-python"
+        },
+        {
+          "name": ".fsignore",
+          "extension": "",
+          "size": 159,
+          "path": "fs/.fsignore",
+          "mime": "application/octet-stream"
+        }
+      ],
+      "directories": [
+        {
+          "name": "__pycache__",
+          "files": [
+            {
+              "name": "generate.cpython-314.pyc",
+              "extension": ".pyc",
+              "size": 13147,
+              "path": "fs/__pycache__/generate.cpython-314.pyc",
+              "mime": "application/x-python-code"
+            }
+          ],
+          "directories": []
+        }
+      ]
+    },
+    {
       "name": "style",
       "files": [
         {
@@ -254,7 +288,7 @@
             {
               "name": "file_system.js",
               "extension": ".js",
-              "size": 6897,
+              "size": 6896,
               "path": "scripts/filesystem/file_system.js",
               "mime": "text/javascript"
             }
