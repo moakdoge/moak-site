@@ -63,6 +63,14 @@ export async function launchApp(app, params) {
     await post("moakdoge:launch-app", { value: app, params: params });
 }
 
+export async function getCurrentPath() {
+    let res = await post("moakdoge:get-file-path", {});
+    return res.path;
+}
+export async function setCurrentPath(path) {
+    let res = await post("moakdoge:set-file-path", {path: path});
+    return;
+}
 
 export async function quitApp() {
     await post("moakdoge:close", {});

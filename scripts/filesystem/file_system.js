@@ -2,6 +2,7 @@
 /** @typedef {{name: string, directories?: FileSystemDirectory[], files?: FileSystemFile[]}} FileSystemDirectory */
 /** @typedef {{name: string, extension?: string, size?: number, path?: string, mime?: string}} FileSystemFile */
 
+import * as apputils from "../apps/apputils.js";
 class FileManager {
     /**
      * Creates an uninitialized virtual filesystem manager.
@@ -205,3 +206,14 @@ export let fileManager;
     fileManager = new FileManager();
     await fileManager.init();
 })();
+
+apputils.createCallback("moakdoge:get-file-path", async function (ctx) {
+    // This function was modified by AI.
+    // ai-fix: return the path string expected by communicate.getCurrentPath
+    return {path: await fileManager.getDirectory()};
+});
+
+apputils.createCallback("moakdoge:set-file-path", async function (ctx) {
+   let newDir = ctx.args.path;
+   await fileManager.setDirectory(newDir);
+});

@@ -2,20 +2,6 @@
   "name": "/",
   "files": [
     {
-      "name": "favicon.ico",
-      "extension": ".ico",
-      "size": 4286,
-      "path": "favicon.ico",
-      "mime": "image/vnd.microsoft.icon"
-    },
-    {
-      "name": "sw.js",
-      "extension": ".js",
-      "size": 199,
-      "path": "sw.js",
-      "mime": "text/javascript"
-    },
-    {
       "name": "manifest.json",
       "extension": ".json",
       "size": 780,
@@ -25,7 +11,7 @@
     {
       "name": "index.html",
       "extension": ".html",
-      "size": 8117,
+      "size": 7632,
       "path": "index.html",
       "mime": "text/html"
     },
@@ -49,19 +35,19 @@
       "size": 19,
       "path": ".gitignore",
       "mime": "application/octet-stream"
-    },
-    {
-      "name": "flag.txt",
-      "extension": ".txt",
-      "size": 20,
-      "path": "flag.txt",
-      "mime": "text/plain"
     }
   ],
   "directories": [
     {
       "name": "images",
       "files": [
+        {
+          "name": "favicon.ico",
+          "extension": ".ico",
+          "size": 4286,
+          "path": "images/favicon.ico",
+          "mime": "image/vnd.microsoft.icon"
+        },
         {
           "name": "icon-180.png",
           "extension": ".png",
@@ -119,14 +105,14 @@
         {
           "name": "notepad.html",
           "extension": ".html",
-          "size": 2312,
+          "size": 2640,
           "path": "apps/notepad.html",
           "mime": "text/html"
         },
         {
           "name": "terminal.html",
           "extension": ".html",
-          "size": 17924,
+          "size": 18143,
           "path": "apps/terminal.html",
           "mime": "text/html"
         },
@@ -225,7 +211,15 @@
     },
     {
       "name": "scripts",
-      "files": [],
+      "files": [
+        {
+          "name": "sw.js",
+          "extension": ".js",
+          "size": 199,
+          "path": "scripts/sw.js",
+          "mime": "text/javascript"
+        }
+      ],
       "directories": [
         {
           "name": "commands",
@@ -260,7 +254,7 @@
             {
               "name": "file_system.js",
               "extension": ".js",
-              "size": 6447,
+              "size": 6897,
               "path": "scripts/filesystem/file_system.js",
               "mime": "text/javascript"
             }
@@ -300,7 +294,7 @@
             {
               "name": "communicate.js",
               "extension": ".js",
-              "size": 2534,
+              "size": 2779,
               "path": "scripts/apps/communicate.js",
               "mime": "text/javascript"
             },

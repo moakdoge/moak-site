@@ -45,7 +45,9 @@
 <script src="/scripts/filesystem/file_system.js" type="module"></script>
 <body>
     <script type="module">
-        import { fileManager } from "/scripts/file_system.js";
+        import { fileManager } from "/scripts/filesystem/file_system.js";
+        import *  as comms from "/scripts/apps/communicate.js";
+        comms
         const params = new URLSearchParams(window.location.search);
         let filePath = params.get('file'); 
         if (filePath == null) {
@@ -61,10 +63,14 @@
              * @returns {Promise<void>}
              */
             (async () => {
+                // This function was modified by AI.
+                // ai-fix: resolve relative filenames against the synchronized working directory
                 await fileManager.init();
-                //console.log(await fileManager.fileExists(filePath), fileManager._fileSystem);
-                let content = await fileManager.readFile(filePath);
-                //console.log(filePath, content);
+                const currentPath = await comms.getCurrentPath();
+                const resolvedPath = filePath.startsWith("/")
+                    ? filePath
+                    : `${currentPath.replace(/\/+$/, "")}/${filePath}`;
+                let content = await fileManager.readFile(resolvedPath);
                 if (content != null) {
                     typingArea.innerText = content;
                 }

@@ -301,11 +301,15 @@
             }, false);
 
             await commands.register("cd", "Changes the current directory", "moakdoge", async function (ctx) {
+                // This function was modified by AI.
+                // ai-fix: update both terminal and parent paths after local validation
                 const path = ctx.args[1] ?? "/";
                 const changed = await fileManager.setDirectory(path);
                 if (!changed) {
                     await ctx.terminal.print("cd: no such directory: " + path);
+                    return;
                 }
+                await comms.setCurrentPath(path);
             });
 
             await commands.register("pwd", "Prints the current directory", "moakdoge", async function (ctx) {
