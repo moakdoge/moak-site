@@ -156,9 +156,9 @@
                 }
             });
 
-            await commands.register("open-terminal", "Attempts to open a secondary terminal.", "moakdoge", async function (ctx) {
-                await createTerminalWindow({ copyCommands: ctx.commands });
-            });
+            await commands.register("exit", "Closes the terminal.", "moakdoge", async function (ctx) {
+                await comms.post("moakdoge:close");
+            })
 
             await commands.register("whoami", "Tells you a bit about me", "moakdoge", async function (ctx) {
                 await ctx.terminal.print(await loadMessage("whoami"));

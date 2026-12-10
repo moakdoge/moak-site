@@ -115,5 +115,12 @@ export class ActiveApp {
         this.#return(undefined, id);
     }
 
+    async close() {
+        const idx = existingApps.indexOf(this);
+        if (idx !== -1) {existingApps.splice(idx, 1);}
+
+        // @ts-ignore
+        this.window._close();
+    }
 
 }

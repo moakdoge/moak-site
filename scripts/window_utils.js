@@ -283,94 +283,17 @@ export async function launchApp(appName, args = {}) {
     let app = new appobj.ActiveApp(appName, args);
     await app.init();
     return app.window;
-
-
-    // This function was modified by AI.
-    const query = new URLSearchParams(args).toString();
-    const appUrl = `/apps/${appName}.html${query ? `?${query}` : ""}`;
-
-    let meta = await apputils.getAppMeta(appName);
-    let sizeX = meta.desktopSize.width;
-    let sizeY = meta.desktopSize.height;
-    if (getMobile()) {
-        sizeX = meta.mobileSize.width;
-        sizeY = meta.mobileSize.height;
-    }
-
-    sizeX = apputils.fixValue(sizeX);
-    sizeY = apputils.fixValue(sizeY);
-    
-    const fr = document.createElement("iframe");
-    fr.style.width = sizeX;
-    fr.style.height = sizeY;
-    let old = fr.style.display;
-    fr.style.display = "none";
-
-    let msgChannel = new MessageChannel();
-
-    /** @type {HTMLIFrameElement & { port?: MessagePort }} */ (fr).port = msgChannel.port1;
-
-    const win = await createWindow(sizeX, sizeY, meta.title);
-    win.appendChild(fr);
-    await new Promise((resolve) => {
-        fr.addEventListener("load", resolve, { once: true });
-        fr.src = appUrl;
-    });
-
-    try {
-        const childDocument = fr.contentDocument;
-        if (childDocument) {
-
-            broadcastTextColor();
-        }
-    } catch (error) {
-        // Cross-origin iframes cannot receive or expose CSS variables.
-    }
-
-    let id = `window-${crypto.randomUUID()}`;
-    fr.classList.add(id)
-    // @ts-ignore
-    fr._window = win;
-    msgChannel.port1.onmessage = ((ev) => {
-        // This function was modified by AI.
-        // ai-fix: forward the channel payload as a same-window message
-        let dta = ev.data
-        dta._sender = id;
-        window.postMessage(dta, window.location.origin);
-    });
-    
-    fr.contentWindow?.postMessage({
-        type: "moakdoge:connect-message-channel",
-        port: msgChannel.port2
-    }, "*", [msgChannel.port2]);
-    fr.style.display = old;
-    return win;
 }
 
 
 
-/*
-window.addEventListener("message", async (event) => {
-    // This function was modified by AI.
-    // ai-fix: answer rainbow-state requests through connected app ports
-    let iframe = document.getElementsByClassName(event.data._sender)[0];
-    if (event.data?.type === "moakdoge:is-rainbow") {
-        await ret(iframe, rainbowEnabled);
-    }
 
-    if (event.data?.type == "moakdoge:close") {
-        await ret(iframe);
-        iframe._win._close();
-
-    }
-
-
-
-    if (event.data.type == "moakdoge:launch-app") {
-        let value = event.data.value;
-        await launchApp(value, event.data.params);
-    }
-    await ret(iframe);
-
+apputils.createCallback("moakdoge:close", async (ctx) => {
+    await ctx.app.close();
 });
-*/
+
+apputils.createCallback("moakdoge:launch-app", async (ctx) => {
+    let value = ctx.args.value;
+    let params = ctx.args.params;
+    await launchApp(value, params);
+});

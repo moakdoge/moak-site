@@ -14,7 +14,7 @@ let portTo = null;
  * @param {any} params 
  * @returns {Promise<any>}
  */
-async function post(name, params = {}) {
+export async function post(name, params = {}) {
     // This function was modified by AI.
     // ai-fix: support messages without a payload
     let randomID = crypto.randomUUID();
