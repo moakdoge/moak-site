@@ -126,7 +126,7 @@
         {
           "name": "terminal.html",
           "extension": ".html",
-          "size": 17937,
+          "size": 17924,
           "path": "apps/terminal.html",
           "mime": "text/html"
         },
@@ -300,7 +300,7 @@
             {
               "name": "communicate.js",
               "extension": ".js",
-              "size": 2459,
+              "size": 2534,
               "path": "scripts/apps/communicate.js",
               "mime": "text/javascript"
             },
@@ -374,14 +374,14 @@
             {
               "name": "apps.js",
               "extension": ".js",
-              "size": 389,
+              "size": 390,
               "path": "scripts/syscalls/apps.js",
               "mime": "text/javascript"
             },
             {
               "name": "main.js",
               "extension": ".js",
-              "size": 849,
+              "size": 969,
               "path": "scripts/syscalls/main.js",
               "mime": "text/javascript"
             }

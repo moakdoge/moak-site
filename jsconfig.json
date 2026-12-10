@@ -2,5 +2,5 @@
     "compilerOptions": {
         "target": "esnext"
     },
-    "include": ["*.js"]
+    "include": ["*.js", "scripts/sw.js"]
 }

@@ -63,6 +63,10 @@ export async function launchApp(app, params) {
     await post("moakdoge:launch-app", { value: app, params: params });
 }
 
+
+export async function quitApp() {
+    await post("moakdoge:close", {});
+}
 export async function getRainbow() {
     // This function was modified by AI.
     // ai-fix: install the response listener before sending the request

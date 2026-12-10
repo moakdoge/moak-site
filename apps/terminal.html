@@ -155,7 +155,7 @@
             });
 
             await commands.register("exit", "Closes the terminal.", "moakdoge", async function (ctx) {
-                await comms.post("moakdoge:close");
+                await comms.quitApp();
             })
 
             await commands.register("whoami", "Tells you a bit about me", "moakdoge", async function (ctx) {
