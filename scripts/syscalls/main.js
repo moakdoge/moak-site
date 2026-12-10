@@ -17,8 +17,9 @@ function loadScript(url) {
 
     // @ts-ignore
     
-    const dir = fileManager._fileSystem.directories[4]?.directories?.find(
-        (val) => val.name === "syscalls"
+
+    const dir = fileManager._fileSystem.directories?.find((val) => val.name == "scripts").directories?.find(
+        (val) => val.name == "syscalls"
     );
 
     let fs = dir.files;

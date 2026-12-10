@@ -121,6 +121,8 @@ export class ActiveApp {
 
         // @ts-ignore
         this.window.close();
+        this.channel.port1.close();
+        this.channel.port2.close();
     }
 
 }
