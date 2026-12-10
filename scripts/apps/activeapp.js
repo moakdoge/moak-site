@@ -53,7 +53,7 @@ export class ActiveApp {
         // ai-fix: pass raw dimensions for one-time normalization by Window
         this.meta = await apputils.getAppMeta(this.name);
         const size = getMobile() ? this.meta.mobileSize : this.meta.desktopSize;
-        this.window = await winutils.createWindow(
+        this.window = await new winobj.Window(
             size.width,
             size.height,
             this.meta.title

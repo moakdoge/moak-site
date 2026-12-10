@@ -66,6 +66,8 @@
         import { formatString } from "/scripts/strings.js"
         import { fileManager } from "/scripts/file_system.js";
 
+        import * as winobj from "/scripts/windows/window.js";
+
         import { getHostname, getUsername, setHostname, setUsername } from "/scripts/constants.js";
         import { loadMessage } from "/scripts/strings.js";
         import { toggleRainbow, rainbowEnabled } from "/scripts/easteregg.js";
@@ -115,7 +117,6 @@
         document.body.addEventListener("click", async (e) => {
             if (e.target?.classList.contains("command-link")) {
                 let cmd = e.target.innerText;
-                console.log(cmd);
                 terminal.commandInput.value = cmd;
                 terminal.prompt(cmd);
             }
@@ -243,7 +244,7 @@
             await commands.register("open-window", "Opens a testing window.", "moakdoge", async function (ctx) {
                 let title = ctx.args[1] || "System";
                 let content = ctx.args[2] || "Hello, world! (no content provided)";
-                await alertUser(title, content);
+                await winobj.Window.Alert(title, content);
             }, true);
 
             await commands.register("open-image", "Opens a testing image.", "moakdoge", async function (ctx) {

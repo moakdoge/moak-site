@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Alert</title>
+    <link rel="stylesheet" href="/style/core.css">
+    <link rel="stylesheet" href="/style/menu.css">
+    <meta name="win-width" content="40">
+    <meta name="win-height" content="20">
+    <meta name="mobile-width" content="70">
+    <meta name="mobile-height" content="20">
+    <meta name="supports-mobile" content="true">
+    <style>
+        .text {
+            border: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <p id="content" class="text interface">example</p>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const content = params.get("content") || "Unknown";
+        document.getElementById("content").innerText = content;
+    </script>
+</body>
+</html>
+

@@ -1,4 +1,5 @@
 import * as apputils from "../apps/apputils.js";
+import * as alertobj from "../windows/alert.js";
 
 
 /** 
@@ -39,6 +40,17 @@ export class Window{
         
     }
 
+    /**
+     * Creates a simple alert shown to the user.
+     * @param {string} title 
+     * @param {string} message 
+     * @param {boolean} [blocking=false]
+     */
+
+    static async Alert(title, message, blocking=false) {
+        let alert = new alertobj.BaseAlert(title, message);
+        await alert.show(blocking);
+    }
     /**
      * @param {HTMLDivElement} win
      * @returns {HTMLDivElement}
@@ -103,7 +115,6 @@ export class Window{
             if (otherWindow === this) {
                 continue;
             }
-            console.log(otherWindow, openWindows);
             otherWindow.unfocus();
         }
     }

@@ -1,8 +1,8 @@
 //@ts-check
 /* purely used for the easter egg lol */
 
-import { broadcastTextColor, launchApp } from "./window_utils.js";
 import * as apputils from "./apps/apputils.js";
+import * as appobj from "./apps/activeapp.js";
 const konamiCode = [
     "arrowup", "arrowup", "arrowdown", "arrowdown",
     "arrowleft", "arrowright", "arrowleft", "arrowright",
@@ -13,6 +13,31 @@ export let rainbowEnabled = false;
 let rainbowProgress = 0;
 /** @type {string | null} */
 let oldValue = null;
+
+/**
+ * Sends the current text color to same-origin app iframes.
+ * @param {string} [color] - Optional text color override.
+ * @returns {void}
+ */
+export function broadcastTextColor(color) {
+    // This function was modified by AI.
+    // ai-fix: send color updates through the parent-owned message port
+    const textColor = color ?? getComputedStyle(document.documentElement).getPropertyValue("--text-color").trim();
+    for (const app of appobj.existingApps) {
+        app.send("moakdoge:text-color", {color: textColor});
+    }
+}
+
+if (window.parent === window) {
+    window.addEventListener("message", (event) => {
+        if (event.data?.type === "moakdoge:request-text-color") {
+            broadcastTextColor();
+        }
+    });
+
+    const textColorObserver = new MutationObserver(() => broadcastTextColor());
+    textColorObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+}
 
 /**
  * Toggles the rainbow text effect and restores or saves the configured text color.
