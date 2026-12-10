@@ -2,6 +2,7 @@
 
 
 import { ActiveApp } from "./activeapp.js";
+import * as winobj from "../windows/window.js";
 /** 
  * @typedef {Object} Size2D
  * @property {number | string} width
@@ -60,8 +61,6 @@ export function getCallback(message) {
 }
 
 
-
-import { getMobile } from "../constants.js";
 
 /**
  * @param {number} width 
@@ -149,10 +148,15 @@ export async function getAppMeta(name) {
  * @param {number | string} value 
  */
 export function fixValue(value) {
-    if (typeof(value) == "string") {
-        return value;
+    // This function was modified by AI.
+    // ai-fix: convert numeric dimensions once and preserve valid CSS strings
+    if (value == "fit-content") {
+        return "fit-content";
     }
-    return `${value}%`;
+    if (typeof value === "number" || /^\d+(?:\.\d+)?$/.test(value)) {
+        return `${value}%`;
+    }
+    return value;
 }
 
 /**
@@ -174,35 +178,24 @@ function injectScript(iframe, url) {
 /**
  * Creates a new iFrame.
  * @param {string} url 
- * @param {AppMeta} meta
  * @param {string} uuid
- * @param {HTMLElement} parent
+ * @param {winobj.Window} parent
  * @returns {Promise<HTMLIFrameElement>} 
  */
-export async function createiFrame(url, meta, uuid, parent) {
+export async function createiFrame(url, uuid, parent) {
     // This function was modified by AI.
-    // ai-fix: attach the iframe before waiting for its load event
-    //got the size
-    let sizeX = meta.desktopSize.width;
-    let sizeY = meta.desktopSize.height;
-    if (getMobile()) {
-        sizeX = meta.mobileSize.width;
-        sizeY = meta.mobileSize.height;
-    }
-
-    sizeX = fixValue(sizeX);
-    sizeY = fixValue(sizeY);
+    // ai-fix: attach the iframe before waiting and let it fill the window
 
     const fr = document.createElement("iframe");
-    fr.style.width = sizeX;
-    fr.style.height = sizeY;
+    fr.style.width = "100%";
+    fr.style.height = "100%";
     fr.classList.add(`app-${uuid}`);
 
     const loaded = new Promise((resolve) => {
         fr.addEventListener("load", resolve, {once: true});
     });
     fr.src = url;
-    parent.appendChild(fr);
+    parent.windowParts.window.appendChild(fr);
     await loaded;
 
 

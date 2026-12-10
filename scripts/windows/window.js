@@ -1,0 +1,203 @@
+import * as apputils from "../apps/apputils.js";
+
+
+/** 
+ * @typedef {Object} WindowParts
+ * @property {HTMLDivElement} window
+ * @property {HTMLParagraphElement} titleText
+ * @property {HTMLDivElement} titleBar
+ * @property {HTMLButtonElement} closeButton
+ */
+
+/** @type {Window[]} */
+export let openWindows = [];
+export class Window{
+    /**
+     * Creates and mounts a draggable window element.
+     * @param {string | number} [w="fit-content"] - Window width or "fit-content".
+     * @param {string | number} [h="fit-content"] - Window height or "fit-content".
+     * @param {string} title - The window title.
+     * @param {(() => boolean | void) | null} [closeCallback=null] - Optional close-veto callback.
+     * @returns {Promise<HTMLDivElement>} The created window element.
+     */
+    constructor (w = "fit-content", h = "fit-content", title = "", closeCallback=null) {
+        // This function was modified by AI.
+        // ai-fix: normalize raw window dimensions once
+        /** @type {apputils.Size2D} */
+        this.size = {width: apputils.fixValue(w), height: apputils.fixValue(h)};
+
+        /** @type {string} */
+        this.title = title;
+
+        /** @type {(() => boolean | void) | null} */
+        this.closeCallback = closeCallback;
+        
+        /** @type {WindowParts} */
+        this.windowParts = {};
+        this.#createCore();
+        this.#registerEvents();
+        
+    }
+
+    /**
+     * @param {HTMLDivElement} win
+     * @returns {HTMLDivElement}
+     */
+
+    #createTitleBar(win) {
+        const titleBar = document.createElement("div")
+        titleBar.className = "title-bar"
+        win.appendChild(titleBar);
+
+        const titleItem = document.createElement("p");
+        titleBar.appendChild(titleItem);
+        titleItem.innerText = this.title;
+
+        const closeButton = document.createElement("button");
+        closeButton.className = "close-button";
+        closeButton.innerText = "X";
+        titleBar.appendChild(closeButton);
+
+        this.windowParts.titleBar = titleBar;
+        this.windowParts.titleText = titleItem;
+        this.windowParts.closeButton = closeButton;
+
+        openWindows.push(this);
+    }
+
+
+    #createCore() {
+        // This function was modified by AI.
+        // ai-fix: apply the configured width to the window
+        let win = document.createElement("div");
+        win.className = "window";
+        win.style.width = this.size.width;
+        win.style.height = this.size.height;
+
+        document.body.appendChild(win);
+        this.#createTitleBar(win);
+        this.windowParts.window = win;
+    }
+
+
+
+    #addFocusState() {
+        this.windowParts.window.classList.add("focused");
+        this.windowParts.window.classList.remove("unfocused");
+    }
+
+    unfocus() {
+        this.windowParts.window.classList.add("unfocused");
+        this.windowParts.window.classList.remove("focused");
+    }
+
+    focus() {
+        const windowIndex = openWindows.indexOf(this);
+        if (windowIndex !== -1) {
+            openWindows.splice(windowIndex, 1);
+            openWindows.push(this);
+        }
+
+        this.#addFocusState();
+        for (const otherWindow of openWindows) {
+            if (otherWindow === this) {
+                continue;
+            }
+            otherWindow.unfocus();
+        }
+    }
+
+
+    #forceClose() {
+        const windowIndex = openWindows.indexOf(this);
+        if (windowIndex !== -1) {
+            openWindows.splice(openWindows, 1);
+        }
+
+        this.windowParts.window.remove();
+        const lastFocusedWindow = openWindows[openWindows.length - 1];
+        if (lastFocusedWindow) {
+            lastFocusedWindow.focus();
+        }
+    }/** @type {HTMLDivElement & {_focus: () => void}} */ 
+
+    close() {
+        const closeCallback = this.closeCallback;
+        let doClose = true;
+        if (closeCallback != undefined && closeCallback != null) {
+            try {
+                doClose = closeCallback() !== false;
+            } catch (c) {
+                console.error(c);
+                doClose = false;
+            }
+            if (!doClose) {
+                return;
+            }
+        }
+
+        if (doClose) {
+            this.#forceClose();
+        }
+    }
+
+    #registerEvents() {
+        /** @type {{x: number, y: number} | null} */
+        let dragOffset = null;
+        const titleBar = this.windowParts.titleBar;
+        const windowElement = this.windowParts.window;
+        const closeButton = this.windowParts.closeButton;
+
+        titleBar.addEventListener("pointerdown", (e) => {
+            const bounds = windowElement.getBoundingClientRect();
+            dragOffset = {
+                x: e.clientX - bounds.left,
+                y: e.clientY - bounds.top
+            };
+            titleBar.setPointerCapture(e.pointerId);
+            titleBar.style.cursor = "grabbing";
+        });
+
+        windowElement.addEventListener("pointerdown", (e) => {
+            this.focus();
+        })
+
+
+        closeButton.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+        });
+
+        closeButton.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.close();
+        });
+
+        titleBar.addEventListener("pointermove", (e) => {
+            if (dragOffset === null) {
+                return;
+            }
+
+            const windowElement = this.windowParts.window;
+            windowElement.style.position = "fixed";
+            windowElement.style.transform = "none";
+            windowElement.style.left = `${e.clientX - dragOffset.x}px`;
+            windowElement.style.top = `${e.clientY - dragOffset.y}px`;
+        });
+
+        /**
+         * Stops a title-bar drag operation.
+         * @param {PointerEvent} e - The pointer release or cancellation event.
+         * @returns {void}
+         */
+        const stopDragging = (e) => {
+            dragOffset = null;
+            titleBar.releasePointerCapture?.(e.pointerId);
+            titleBar.style.cursor = "grab";
+        };
+
+        titleBar.addEventListener("pointerup", stopDragging);
+        titleBar.addEventListener("pointercancel", stopDragging);
+        this.focus();
+    }
+}

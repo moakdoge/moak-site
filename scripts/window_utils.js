@@ -3,6 +3,7 @@ import { getMobile } from "./constants.js";
 import { rainbowEnabled, toggleRainbow } from "./easteregg.js";
 import * as apputils from "./apps/apputils.js";
 import * as appobj from "./apps/activeapp.js";
+import * as winobj from "./windows/window.js";
 /**
  * Waits for the requested number of milliseconds.
  * @param {number} ms - Delay length in milliseconds.
@@ -45,9 +46,12 @@ if (window.parent === window) {
  * @param {string | number} [h="fit-content"] - Window height or "fit-content".
  * @param {string} title - The window title.
  * @param {(() => boolean | void) | null} [closeCallback=null] - Optional close-veto callback.
- * @returns {Promise<HTMLDivElement>} The created window element.
+ * @returns {Promise<winobj.Window>} The created window element.
  */
 export async function createWindow(w = "fit-content", h = "fit-content", title = "", closeCallback) {
+    let win = new winobj.Window(w, h, title, closeCallback);
+    return win;
+    
     // This function was modified by AI.
     // ai-fix: mount into document.body when the app iframe has no main-body element
     const newElement = document.createElement("div");

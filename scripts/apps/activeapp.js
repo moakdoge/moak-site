@@ -2,6 +2,7 @@
 
 import * as apputils from "./apputils.js";
 import * as winutils from "../window_utils.js";
+import * as winobj from "../windows/window.js";
 import { getMobile } from "../constants.js";
 
 
@@ -25,7 +26,7 @@ export class ActiveApp {
         this.url = this.#getUrl();
         /** @type {HTMLIFrameElement} */
         this.iframe;
-        /** @type {HTMLDivElement} */
+        /** @type {winobj.Window} */
         this.window;
         /** @type {apputils.AppMeta} */
         this.meta;
@@ -49,15 +50,15 @@ export class ActiveApp {
 
     async init() {
         // This function was modified by AI.
-        // ai-fix: create the window before waiting for its iframe to load
+        // ai-fix: pass raw dimensions for one-time normalization by Window
         this.meta = await apputils.getAppMeta(this.name);
         const size = getMobile() ? this.meta.mobileSize : this.meta.desktopSize;
         this.window = await winutils.createWindow(
-            apputils.fixValue(size.width),
-            apputils.fixValue(size.height),
+            size.width,
+            size.height,
             this.meta.title
         );
-        this.iframe = await apputils.createiFrame(this.url, this.meta, this.uuid, this.window);
+        this.iframe = await apputils.createiFrame(this.url, this.uuid, this.window);
         this.#registerEvents();
     }
 
