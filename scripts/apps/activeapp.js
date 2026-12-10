@@ -121,7 +121,7 @@ export class ActiveApp {
         if (idx !== -1) {existingApps.splice(idx, 1);}
 
         // @ts-ignore
-        this.window._close();
+        this.window.close();
     }
 
 }

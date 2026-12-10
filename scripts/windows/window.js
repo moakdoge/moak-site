@@ -103,15 +103,18 @@ export class Window{
             if (otherWindow === this) {
                 continue;
             }
+            console.log(otherWindow, openWindows);
             otherWindow.unfocus();
         }
     }
 
 
     #forceClose() {
+        // This function was modified by AI.
+        // ai-fix: remove this window before selecting the next focused window
         const windowIndex = openWindows.indexOf(this);
         if (windowIndex !== -1) {
-            openWindows.splice(openWindows, 1);
+            openWindows.splice(windowIndex, 1);
         }
 
         this.windowParts.window.remove();

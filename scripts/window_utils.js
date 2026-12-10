@@ -220,6 +220,8 @@ export function registerWindow(windowElement, titleBar, closeButton, closeCallba
  * @returns {Promise<boolean>} True immediately for nonblocking alerts or after closure.
  */
 export async function alertUser(title, message, blocking = false) {
+    // This function was modified by AI.
+    // ai-fix: append alert content to the Window's DOM element
     let onFinish;
     const closedPromise = new Promise((resolve) => {
         /**
@@ -241,7 +243,7 @@ export async function alertUser(title, message, blocking = false) {
     let win = await createWindow(w, h, title, onFinish);
 
     let msg = document.createElement("p");
-    win.appendChild(msg);
+    win.windowParts.window.appendChild(msg);
     msg.classList.add("text");
     msg.innerHTML = message;
 
@@ -260,6 +262,8 @@ export async function alertUser(title, message, blocking = false) {
  * @returns {Promise<void>}
  */
 export async function showImage(title, image) {
+    // This function was modified by AI.
+    // ai-fix: append image content to the Window's DOM element
     let win = await createWindow("fit-content", "fit-content", title);
     let imag = document.createElement("img");
     imag.src = image;
@@ -269,7 +273,7 @@ export async function showImage(title, image) {
     imag.style.alignSelf = "center";
     imag.style.justifySelf = "flex-start";
 
-    win.appendChild(imag);
+    win.windowParts.window.appendChild(imag);
 
 }
 
@@ -281,7 +285,7 @@ export async function showImage(title, image) {
  * Loads an app page and mounts it in an iframe window.
  * @param {string} appName - The app directory name.
  * @param {Record<string, string>} [args={}] - Query string parameters.
- * @returns {Promise<HTMLDivElement>} The created app window.
+ * @returns {Promise<winobj.Window>} The created app window.
  */
 export async function launchApp(appName, args = {}) {
     let app = new appobj.ActiveApp(appName, args);

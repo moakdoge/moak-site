@@ -1,4 +1,5 @@
 //@ts-check
+import * as winobj from "./windows/window.js";
 
 /** @type {HTMLDivElement} */
 // @ts-ignore
@@ -8,13 +9,15 @@ export class BarButton {
     /**
      * Creates a top-bar application button and registers its DOM events.
      * @param {string} name - The button label.
-     * @param {() => Promise<HTMLDivElement | null>} clickedCallback - Opens the button's window.
+      * @param {() => Promise<winobj.Window | null>} clickedCallback - Opens the button's window.
      * @param {(() => void) | null} [rightClickedCallback=null] - Handles right-click actions.
      */
     constructor(name, clickedCallback, rightClickedCallback = null) {
+          // This function was modified by AI.
+          // ai-fix: track window instances instead of raw DOM elements
         /** @type {string} */
         this.name = name;
-        /** @type {function} */
+          /** @type {() => Promise<winobj.Window | null>} */
         this.callback = clickedCallback;
         /** @type {function | null} */
         this.rightClickedCallback = rightClickedCallback;
@@ -26,7 +29,7 @@ export class BarButton {
         this.label = tmp.label;
         this.#registerEvents();
 
-        /** @type {HTMLDivElement?} */
+        /** @type {winobj.Window | null} */
         this.openWindow = null;
 
     }
@@ -36,15 +39,16 @@ export class BarButton {
      * @returns {void}
      */
     click() {
-        if (!document.contains(this.openWindow)) {
+        // This function was modified by AI.
+        // ai-fix: check and focus the Window instance's underlying element
+        if (this.openWindow && !this.openWindow.windowParts.window.isConnected) {
             this.openWindow = null;
         }
         if (!this.openWindow) {
-            // @ts-ignore
             this.callback().then(
                 /**
                  * Stores the opened window when the callback succeeds.
-                 * @param {HTMLDivElement | null} o - The opened window or null.
+                 * @param {winobj.Window | null} o - The opened window or null.
                  * @returns {void}
                  */
                 (o) => {
@@ -54,8 +58,7 @@ export class BarButton {
                 }
             )
         }else{
-            // @ts-ignore
-            this.openWindow._focus();
+            this.openWindow.focus();
         }
     }
 

@@ -40,7 +40,6 @@ async function getResponse(randomID) {
         }, 5000);
 
         let eventListener = (event) => {
-            console.log(randomID, event.data);
             if (event.data?.type == "moakdoge:return" && event.data?.id == randomID) {
                 responsePort.removeEventListener("message", eventListener);
                 resolve(event.data.value);
@@ -81,7 +80,6 @@ function onRecieve(event) {
 window.addEventListener("message", (event) => {
     // This function was modified by AI.
     // ai-fix: use the single transferred endpoint for two-way communication
-    console.log(event);
     if (event.data?.type == "moakdoge:connect-message-channel") {
         /** @type {MessagePort} */
         let port = event.data.port;
