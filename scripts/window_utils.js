@@ -1,6 +1,8 @@
 //@ts-check
 import { getMobile } from "./constants.js";
 import { rainbowEnabled, toggleRainbow } from "./easteregg.js";
+import * as apputils from "./apps/apputils.js";
+import * as appobj from "./apps/activeapp.js";
 /**
  * Waits for the requested number of milliseconds.
  * @param {number} ms - Delay length in milliseconds.
@@ -278,32 +280,26 @@ export async function showImage(title, image) {
  * @returns {Promise<HTMLDivElement>} The created app window.
  */
 export async function launchApp(appName, args = {}) {
+    let app = new appobj.ActiveApp(appName, args);
+    await app.init();
+    return app.window;
+
+
     // This function was modified by AI.
     const query = new URLSearchParams(args).toString();
     const appUrl = `/apps/${appName}.html${query ? `?${query}` : ""}`;
-    const response = await fetch(appUrl);
-    if (!response.ok) {
-        throw new Error(`Unable to load ${appName}: ${response.status} ${response.statusText}`);
-    }
 
-    const markup = await response.text();
-    const page = new DOMParser().parseFromString(markup, "text/html");
-    const title = page.title;
-    let sizeX = "fit-content";
-    let sizeY = "fit-content";
-    const supportsMobile = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="supports-mobile"]'))?.content === "true";
-
+    let meta = await apputils.getAppMeta(appName);
+    let sizeX = meta.desktopSize.width;
+    let sizeY = meta.desktopSize.height;
     if (getMobile()) {
-        if (!supportsMobile) {
-            throw new Error(`Hey, ${appName} doesn't support mobile yet, sorry! Try on computer instead.`);
-        }
-        sizeX = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="mobile-width"]'))?.content || /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-width"]'))?.content || sizeX;
-        sizeY = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="mobile-height"]'))?.content || /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-height"]'))?.content || sizeY;
-    } else {
-        sizeX = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-width"]'))?.content || sizeX;
-        sizeY = /** @type {HTMLMetaElement | null} */ (page.querySelector('meta[name="win-height"]'))?.content || sizeY;
+        sizeX = meta.mobileSize.width;
+        sizeY = meta.mobileSize.height;
     }
 
+    sizeX = apputils.fixValue(sizeX);
+    sizeY = apputils.fixValue(sizeY);
+    
     const fr = document.createElement("iframe");
     fr.style.width = sizeX;
     fr.style.height = sizeY;
@@ -314,7 +310,7 @@ export async function launchApp(appName, args = {}) {
 
     /** @type {HTMLIFrameElement & { port?: MessagePort }} */ (fr).port = msgChannel.port1;
 
-    const win = await createWindow(sizeX, sizeY, title);
+    const win = await createWindow(sizeX, sizeY, meta.title);
     win.appendChild(fr);
     await new Promise((resolve) => {
         fr.addEventListener("load", resolve, { once: true });
@@ -324,10 +320,7 @@ export async function launchApp(appName, args = {}) {
     try {
         const childDocument = fr.contentDocument;
         if (childDocument) {
-            const receiver = childDocument.createElement("script");
-            receiver.src = "/scripts/apps/communicate.js";
-            receiver.type = "module";
-            childDocument.documentElement.appendChild(receiver);
+
             broadcastTextColor();
         }
     } catch (error) {
