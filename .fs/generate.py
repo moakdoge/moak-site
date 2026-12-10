@@ -209,12 +209,12 @@ def scrape_files(core: Path) -> Directory:
 
 def main():
     # This function was modified by AI.
-    root = Path(__file__).parent
+    root = Path(__file__).parent.parent
     files = scrape_files(root)
     
 
 
-    with open(root / "fs-metadata.json", "w") as f:
+    with open(root / ".fs" / "fs-metadata.json", "w") as f:
         json.dump(files.to_json(),f, indent=2)
         
 
