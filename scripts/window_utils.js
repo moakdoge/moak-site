@@ -24,8 +24,8 @@ export function broadcastTextColor(color) {
     // This function was modified by AI.
     // ai-fix: send color updates through the parent-owned message port
     const textColor = color ?? getComputedStyle(document.documentElement).getPropertyValue("--text-color").trim();
-    for (const iframe of document.querySelectorAll("iframe")) {
-        /** @type {HTMLIFrameElement & { port?: MessagePort }} */ (iframe).port?.postMessage({ type: textColorMessageType, color: textColor });
+    for (const app of appobj.existingApps) {
+        app.send("moakdoge:text-color", {color: textColor});
     }
 }
 
@@ -348,6 +348,7 @@ export async function launchApp(appName, args = {}) {
 }
 
 
+
 /*
 window.addEventListener("message", async (event) => {
     // This function was modified by AI.
@@ -363,16 +364,7 @@ window.addEventListener("message", async (event) => {
 
     }
 
-    if (event.data.type === "moakdoge:change-rainbow") {
-        let value = event.data.value;
-        if (value == true) {
-            toggleRainbow();
-        }else if (value == false) {
-            toggleRainbow();
-        } else {
-            toggleRainbow();
-        }
-    }
+
 
     if (event.data.type == "moakdoge:launch-app") {
         let value = event.data.value;

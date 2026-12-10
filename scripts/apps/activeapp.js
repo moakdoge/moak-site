@@ -3,6 +3,12 @@
 import * as apputils from "./apputils.js";
 import * as winutils from "../window_utils.js";
 import { getMobile } from "../constants.js";
+
+
+/**
+ * @type {ActiveApp[]}
+ */
+export let existingApps = [];
 export class ActiveApp {
 
     /**
@@ -27,6 +33,8 @@ export class ActiveApp {
         this.channel = new MessageChannel();
         /** @type {string} */
         this.uuid = crypto.randomUUID();
+
+        existingApps.push(this);
     }
 
     /**
@@ -65,13 +73,24 @@ export class ActiveApp {
     }
 
     /**
+     * Sends a message to the iframe.
+     * @param {string} message
+     * @param {Record<any, any>} value
+    */
+
+    send(message, value) {
+        value["type"] = message;
+        this.channel.port1.postMessage(value);
+    }
+
+
+    /**
      * Returns to an iframe call.
      * @param {any} value 
      * @param {string} id 
      */
-    async #return(value, id) {
-        this.channel.port1.postMessage({
-            type: "moakdoge:return",
+    #return(value, id) {
+        this.send("moakdoge:return", {
             value: value,
             id: id
         });
@@ -89,12 +108,11 @@ export class ActiveApp {
                 app: this,
                 args: event.data
             });
-            await this.#return(content, id);
+            this.#return(content, id);
             return;
         }
         console.warn(`Could not find a callback for message: ${type}`);
-        await this.#return(undefined, id);
-
+        this.#return(undefined, id);
     }
 
 

@@ -81,9 +81,9 @@ function onRecieve(event) {
 window.addEventListener("message", (event) => {
     // This function was modified by AI.
     // ai-fix: use the single transferred endpoint for two-way communication
+    console.log(event);
     if (event.data?.type == "moakdoge:connect-message-channel") {
         /** @type {MessagePort} */
-
         let port = event.data.port;
         port.onmessage=onRecieve;
         portTo = port;

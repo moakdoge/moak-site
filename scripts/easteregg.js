@@ -2,7 +2,7 @@
 /* purely used for the easter egg lol */
 
 import { broadcastTextColor, launchApp } from "./window_utils.js";
-
+import * as apputils from "./apps/apputils.js";
 const konamiCode = [
     "arrowup", "arrowup", "arrowdown", "arrowdown",
     "arrowleft", "arrowright", "arrowleft", "arrowright",
@@ -71,5 +71,24 @@ async function rainbow(params) {
     broadcastTextColor(hsvStr);
 
 }
+
+apputils.createCallback("moakdoge:is-rainbow", async (ctx) => {
+    return rainbowEnabled;
+});
+
+apputils.createCallback("moakdoge:change-rainbow", async (ctx) => {
+    let val = ctx.args.value;
+    let value = val;
+    if (value == true) {
+        rainbowEnabled = false;
+        toggleRainbow()
+    }else if (value == false) {
+        rainbowEnabled = true;
+        toggleRainbow();
+    } else {
+        toggleRainbow();
+    }
+
+});
 
 setInterval(rainbow, 0.1);
