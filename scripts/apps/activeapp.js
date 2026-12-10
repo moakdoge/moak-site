@@ -3,7 +3,7 @@
 import * as apputils from "./apputils.js";
 import * as winutils from "../window_utils.js";
 import * as winobj from "../windows/window.js";
-import { getMobile } from "../constants.js";
+import { getMobile } from "../utils/constants.js";
 
 
 /**

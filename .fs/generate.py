@@ -209,7 +209,7 @@ def scrape_files(core: Path) -> Directory:
 
 def main():
     # This function was modified by AI.
-    root = Path(__file__).parent.parent
+    root = Path(__file__).parent
     files = scrape_files(root)
     
 

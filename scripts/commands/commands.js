@@ -1,7 +1,7 @@
 //@ts-check
 import { MainCommand } from "./command_type.js";
-import * as strutils from "./strings.js";
-import { ConsoleObject } from "./console.js";
+import * as strutils from "../utils/strings.js";
+import { ConsoleObject } from "../ui/console.js";
 import { CommandContext } from "./ctx.js";
 
 export class CommandManager {

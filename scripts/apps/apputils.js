@@ -1,8 +1,6 @@
 // @ts-check
 
 
-import { ActiveApp } from "./activeapp.js";
-import * as winobj from "../windows/window.js";
 /** 
  * @typedef {Object} Size2D
  * @property {number | string} width
@@ -19,7 +17,7 @@ import * as winobj from "../windows/window.js";
 
 /**
  * @typedef {Object} MessageContext
- * @property {ActiveApp} app
+ * @property {import("./activeapp.js").ActiveApp} app
  * @property {any} args
  */
 
@@ -179,7 +177,7 @@ function injectScript(iframe, url) {
  * Creates a new iFrame.
  * @param {string} url 
  * @param {string} uuid
- * @param {winobj.Window} parent
+ * @param {import("../windows/window.js").Window} parent
  * @returns {Promise<HTMLIFrameElement>} 
  */
 export async function createiFrame(url, uuid, parent) {

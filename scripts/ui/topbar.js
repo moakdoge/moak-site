@@ -1,5 +1,5 @@
 //@ts-check
-import * as winobj from "./windows/window.js";
+import * as winobj from "../windows/window.js";
 
 /** @type {HTMLDivElement} */
 // @ts-ignore

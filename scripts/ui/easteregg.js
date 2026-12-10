@@ -1,8 +1,8 @@
 //@ts-check
 /* purely used for the easter egg lol */
 
-import * as apputils from "./apps/apputils.js";
-import * as appobj from "./apps/activeapp.js";
+import * as apputils from "../apps/apputils.js";
+import * as appobj from "../apps/activeapp.js";
 const konamiCode = [
     "arrowup", "arrowup", "arrowdown", "arrowdown",
     "arrowleft", "arrowright", "arrowleft", "arrowright",

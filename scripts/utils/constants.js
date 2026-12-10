@@ -1,5 +1,5 @@
 //@ts-check
-import { fileManager } from "./file_system.js";
+import { fileManager } from "../filesystem/file_system.js";
 let username = "root";
 let hostname = "moakdoge.dev";
 

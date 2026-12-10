@@ -26,7 +26,7 @@ class FileManager {
      * @returns {Promise<FileSystemDirectory>} Parsed filesystem metadata.
      */
     async _parseFiles() {
-        let ans = await fetch("/fs-metadata.json")
+        let ans = await fetch("/.fs/fs-metadata.json")
         return await ans.json();
     }
 

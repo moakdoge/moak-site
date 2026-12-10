@@ -1,6 +1,6 @@
 //@ts-check
-import * as strutils from "./strings.js"
-import { getMobile, getPrompt } from "./constants.js";
+import * as strutils from "../utils/strings.js"
+import { getMobile, getPrompt } from "../utils/constants.js";
 export class ConsoleObject {
     /**
      * Creates a terminal console and wires its input events.

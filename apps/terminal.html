@@ -53,28 +53,27 @@
                 autocapitalize="off" autocomplete="off">
         </div>
     </div>
-    <script src="/scripts/ctx.js" type="module"></script>
-    <script src="/scripts/strings.js" type="module"></script>
-    <script src="/scripts/file_system.js" type="module"></script>
-    <script src="/scripts/constants.js" type="module"></script>
-    <script src="/scripts/console.js" type="module"></script>
-    <script src="/scripts/variables.js" type="module"></script>
+    <script src="/scripts/commands/ctx.js" type="module"></script>
+    <script src="/scripts/utils/strings.js" type="module"></script>
+    <script src="/scripts/filesystem/file_system.js" type="module"></script>
+    <script src="/scripts/utils/constants.js" type="module"></script>
+    <script src="/scripts/ui/console.js" type="module"></script>
+    <script src="/scripts/utils/variables.js" type="module"></script>
     <script src="/scripts/window_utils.js" type="module"></script>
-    <script src="/scripts/easteregg.js" type="module"></script>
-    <script src="/scripts/topbar.js" type="module"></script>
+    <script src="/scripts/ui/easteregg.js" type="module"></script>
+    <script src="/scripts/ui/topbar.js" type="module"></script>
     <script type="module">
-        import { formatString } from "/scripts/strings.js"
-        import { fileManager } from "/scripts/file_system.js";
+        import { formatString } from "/scripts/utils/strings.js";
+        import { fileManager } from "/scripts/filesystem/file_system.js";
 
         import * as winobj from "/scripts/windows/window.js";
 
-        import { getHostname, getUsername, setHostname, setUsername } from "/scripts/constants.js";
-        import { loadMessage } from "/scripts/strings.js";
-        import { toggleRainbow, rainbowEnabled } from "/scripts/easteregg.js";
-        import { BarButton } from "/scripts/topbar.js";
-        import { getMobile, getCookie, setCookie, appNames } from "/scripts/constants.js"
-        import { ConsoleObject } from "/scripts/console.js";
-        import { CommandManager } from "/scripts/commands.js";
+        import { getHostname, getUsername, setHostname, setUsername, getMobile, getCookie, setCookie, appNames } from "/scripts/utils/constants.js";
+        import { loadMessage } from "/scripts/utils/strings.js";
+        import { toggleRainbow, rainbowEnabled } from "/scripts/ui/easteregg.js";
+        import { BarButton } from "/scripts/ui/topbar.js";
+        import { ConsoleObject } from "/scripts/ui/console.js";
+        import { CommandManager } from "/scripts/commands/commands.js";
 
         import * as comms from "/scripts/apps/communicate.js";
 

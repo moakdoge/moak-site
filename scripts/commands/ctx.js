@@ -1,5 +1,5 @@
 import { CommandManager } from "./commands.js";
-import { ConsoleObject } from "./console.js";
+import { ConsoleObject } from "../ui/console.js";
 
 //@ts-check
 export class CommandContext {
