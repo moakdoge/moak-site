@@ -35,6 +35,9 @@ export class Window{
         
         /** @type {WindowParts} */
         this.windowParts = {};
+
+        /** @type {apputils.Size2D} */
+        this.windowSizeOffset = {width: 0, height: 0};
         this.#createCore();
         this.#registerEvents();
         
@@ -153,9 +156,16 @@ export class Window{
         }
     }
 
+    #resize() {
+        this.windowParts.window.style.width = `calc(${this.size.width} + ${this.windowSizeOffset.width}px)`;
+        this.windowParts.window.style.height = `calc(${this.size.height} + ${this.windowSizeOffset.height}px)`;
+    }
+
     #registerEvents() {
         /** @type {{x: number, y: number} | null} */
         let dragOffset = null;
+        let canResize = false;
+        let mouseDown = false;
         const titleBar = this.windowParts.titleBar;
         const windowElement = this.windowParts.window;
         const closeButton = this.windowParts.closeButton;
@@ -172,6 +182,11 @@ export class Window{
 
         windowElement.addEventListener("pointerdown", (e) => {
             this.focus();
+            mouseDown = true;
+        })
+
+        windowElement.addEventListener("pointerup", (e) => {
+            mouseDown = false;
         })
 
 
@@ -185,10 +200,37 @@ export class Window{
             this.close();
         });
 
+
+        windowElement.addEventListener("pointermove", (e) => {
+            // This function was modified by AI.
+            // ai-fix: detect the bottom-right corner relative to this window.
+            const bounds = windowElement.getBoundingClientRect();
+            const isBottomRightCorner =
+                e.clientX >= bounds.right - 16 &&
+                e.clientY >= bounds.bottom - 16;
+            console.log(e);
+            if (isBottomRightCorner) {
+                document.body.style.cursor = "crosshair";
+                canResize = true;
+            } else {
+                document.body.style.cursor = "auto";
+                canResize = false;
+            }
+
+            console.log(canResize, mouseDown);
+            if (canResize && mouseDown) {
+                this.windowSizeOffset.width += e.movementX;
+                this.windowSizeOffset.height += e.movementY;
+                this.#resize();
+            }
+        });
+
         titleBar.addEventListener("pointermove", (e) => {
             if (dragOffset === null) {
                 return;
             }
+
+        
 
             const windowElement = this.windowParts.window;
             windowElement.style.position = "fixed";
