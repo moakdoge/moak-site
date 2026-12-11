@@ -67,6 +67,37 @@ export async function getCurrentPath() {
     let res = await post("moakdoge:get-file-path", {});
     return res.path;
 }
+
+/**
+ * 
+ * @returns {string}
+ */
+export async function getCurrentUsername() {
+    return await post("moakdoge:get-user", {}).name;
+}
+/**
+ * 
+ * @returns {string}
+ */
+export async function getCurrentHostname() {
+    return await post("moakdoge:get-hostname", {}).name;
+}
+/**
+ * 
+ * @param {string} username 
+ * @returns 
+ */
+export async function setCurrentUsername(username) {
+    return await post("moakdoge:set-user", {name: username});
+}
+/**
+ * 
+ * @param {string} hostname 
+ * @returns 
+ */
+export async function setCurrentHostname(hostname) {
+    return await post("moakdoge:set-hostname", {hostname: hostname});
+}
 export async function setCurrentPath(path) {
     let res = await post("moakdoge:set-file-path", {path: path});
     return;

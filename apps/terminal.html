@@ -67,7 +67,7 @@
 
         import * as winobj from "/scripts/windows/window.js";
 
-        import { getHostname, getUsername, setHostname, setUsername, getMobile, getCookie, setCookie, appNames } from "/scripts/utils/constants.js";
+        import {  getMobile, getCookie, setCookie, appNames } from "/scripts/utils/constants.js";
         import { loadMessage } from "/scripts/utils/strings.js";
         import { toggleRainbow, rainbowEnabled } from "/scripts/ui/easteregg.js";
         import { BarButton } from "/scripts/ui/topbar.js";
@@ -159,7 +159,7 @@
             })
 
             await commands.register("whoami", "Tells you a bit about me", "moakdoge", async function (ctx) {
-                await ctx.terminal.print(await loadMessage("whoami"));
+                await ctx.terminal.print(await comms.getCurrentUsername());
             });
 
             await commands.register("languages", "My programming languages", "moakdoge", async function (ctx) {
@@ -334,24 +334,24 @@
 
             await commands.registerText("ai-use", `$message ai-use`, true, "How AI was used on this site.", "moakdoge");
 
-            await commands.register("hostname", `Sets or reads your hostname. Defaults to ${getHostname()}.`, "moakdoge", async function (ctx) {
+            await commands.register("hostname", `Sets or reads your hostname. Defaults to ${await comms.getCurrentHostname()}.`, "moakdoge", async function (ctx) {
                 let newHostName = ctx.args[1];
                 if (newHostName == undefined) {
-                    await ctx.terminal.print(`Your current hostname is ${getHostname()}.`);
+                    await ctx.terminal.print(`Your current hostname is ${await comms.getCurrentHostname()}.`);
                     return;
                 }
-                setHostname(newHostName);
-                await ctx.terminal.print(`Fine, I'll change the hostname. Grumble. Your new hostname is ${getHostname()}.`);
+                await comms.setCurrentHostname(newHostName);
+                await ctx.terminal.print(`Fine, I'll change the hostname. Grumble. Your new hostname is ${await comms.getCurrentHostname()}.`);
             });
 
-            await commands.register("username", `Sets or reads your username. Defaults to ${getUsername()}.`, "moakdoge", async function (ctx) {
+            await commands.register("username", `Sets or reads your username. Defaults to ${await comms.getCurrentUsername()}.`, "moakdoge", async function (ctx) {
                 let newUser = ctx.args[1];
                 if (newUser == undefined) {
-                    await ctx.terminal.print(`Your current username is ${getUsername()}.`);
+                    await ctx.terminal.print(`Your current username is ${await comms.getCurrentUsername()}.`);
                     return;
                 }
-                setUsername(newUser);
-                await ctx.terminal.print(`Fine, I'll change the username. Why you care? Don't ask me. Your new name is ${getUsername()}.`);
+                await comms.setCurrentUsername(newUser);
+                await ctx.terminal.print(`Fine, I'll change the username. Why you care? Don't ask me. Your new name is ${await comms.getCurrentUsername()}.`);
             });
 
             await commands.register("fastfetch", "Gets some information about this 'OS'.", "moakdoge", async function (ctx) {

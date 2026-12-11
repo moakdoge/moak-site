@@ -3,11 +3,9 @@ import * as appobj from "../apps/activeapp.js";
 export class BaseAlert {
     /**
      * A base alert.
-     * @param {string} title 
      * @param {string} text 
      */
-    constructor(title, text) {
-        this.title = title;
+    constructor(text) {
         this.text = text;
     }
 

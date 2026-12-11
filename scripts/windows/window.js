@@ -42,14 +42,12 @@ export class Window{
 
     /**
      * Creates a simple alert shown to the user.
-     * @param {string} title 
      * @param {string} message 
-     * @param {boolean} [blocking=false]
      */
 
-    static async Alert(title, message, blocking=false) {
-        let alert = new alertobj.BaseAlert(title, message);
-        await alert.show(blocking);
+    static async Alert(message) {
+        let alert = new alertobj.BaseAlert(message);
+        await alert.show();
     }
     /**
      * @param {HTMLDivElement} win
