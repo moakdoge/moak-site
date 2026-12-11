@@ -120,6 +120,17 @@ html::-webkit-scrollbar {
 
     
 }
+.window-resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    cursor: se-resize;
+    touch-action: none;
+    user-select: none;
+}
 
 .title-bar {
     height:40px;
@@ -266,7 +277,7 @@ body::after {
 }
 
 .command-text:hover {
-    cursor: pointer
+    cursor: pointer;
 }
 
 .command-box:focus {
@@ -336,7 +347,10 @@ display: flex; /* Required for justify-content and proper child sizing */
     border-color: var(--text-color);
     border-style: dashed;
     padding: 0px;
+    cursor:pointer;
 }
+
+
 
 iframe {
     border: none;

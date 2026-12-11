@@ -1,4 +1,5 @@
 import * as apputils from "../apps/apputils.js";
+import { getMobile } from "../utils/constants.js";
 import * as alertobj from "../windows/alert.js";
 
 
@@ -8,10 +9,12 @@ import * as alertobj from "../windows/alert.js";
  * @property {HTMLParagraphElement} titleText
  * @property {HTMLDivElement} titleBar
  * @property {HTMLButtonElement} closeButton
+ * @property {HTMLDivElement} resizeHandle
  */
 
 /** @type {Window[]} */
 export let openWindows = [];
+
 export class Window{
     /**
      * Creates and mounts a draggable window element.
@@ -38,6 +41,10 @@ export class Window{
 
         /** @type {apputils.Size2D} */
         this.windowSizeOffset = {width: 0, height: 0};
+        
+        /** @type {boolean} */
+        this.resizable = true;
+
         this.#createCore();
         this.#registerEvents();
         
@@ -81,7 +88,7 @@ export class Window{
 
     #createCore() {
         // This function was modified by AI.
-        // ai-fix: apply the configured width to the window
+        // ai-fix: create a resize handle above later iframe content
         let win = document.createElement("div");
         win.className = "window";
         win.style.width = this.size.width;
@@ -89,7 +96,13 @@ export class Window{
 
         document.body.appendChild(win);
         this.#createTitleBar(win);
+        const resizeHandle = document.createElement("div");
+        resizeHandle.className = "window-resize-handle";
+        if (!getMobile()) {
+            win.appendChild(resizeHandle);
+        }
         this.windowParts.window = win;
+        this.windowParts.resizeHandle = resizeHandle;
     }
 
 
@@ -134,8 +147,15 @@ export class Window{
         if (lastFocusedWindow) {
             lastFocusedWindow.focus();
         }
-    }/** @type {HTMLDivElement & {_focus: () => void}} */ 
-
+    }
+    /**
+     * Determines if the window has focus.
+     * @returns {boolean}
+     */
+    getFocus() {
+        const windowIndex = openWindows.indexOf(this);
+        return (windowIndex == 0 && this.windowParts.window.classList.contains("focused"));
+    }
     close() {
         const closeCallback = this.closeCallback;
         let doClose = true;
@@ -162,15 +182,25 @@ export class Window{
     }
 
     #registerEvents() {
+        // This function was modified by AI. (more like generated, i haaate dealing with this crap)
+        // ai-fix: track resizing per window and retain pointer capture until release.
         /** @type {{x: number, y: number} | null} */
         let dragOffset = null;
-        let canResize = false;
-        let mouseDown = false;
+        /** @type {{x: number, y: number, widthOffset: number, heightOffset: number} | null} */
+        let resizeStart = null;
+        let previousUserSelect = "";
         const titleBar = this.windowParts.titleBar;
         const windowElement = this.windowParts.window;
+        const resizeHandle = this.windowParts.resizeHandle;
         const closeButton = this.windowParts.closeButton;
 
         titleBar.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0) {
+                return;
+            }
+            e.preventDefault();
+            previousUserSelect = windowElement.style.userSelect;
+            windowElement.style.userSelect = "none";
             const bounds = windowElement.getBoundingClientRect();
             dragOffset = {
                 x: e.clientX - bounds.left,
@@ -180,14 +210,7 @@ export class Window{
             titleBar.style.cursor = "grabbing";
         });
 
-        windowElement.addEventListener("pointerdown", (e) => {
-            this.focus();
-            mouseDown = true;
-        })
-
-        windowElement.addEventListener("pointerup", (e) => {
-            mouseDown = false;
-        })
+    
 
 
         closeButton.addEventListener("pointerdown", (e) => {
@@ -201,29 +224,41 @@ export class Window{
         });
 
 
-        windowElement.addEventListener("pointermove", (e) => {
-            // This function was modified by AI.
-            // ai-fix: detect the bottom-right corner relative to this window.
-            const bounds = windowElement.getBoundingClientRect();
-            const isBottomRightCorner =
-                e.clientX >= bounds.right - 16 &&
-                e.clientY >= bounds.bottom - 16;
-            console.log(e);
-            if (isBottomRightCorner) {
-                document.body.style.cursor = "crosshair";
-                canResize = true;
-            } else {
-                document.body.style.cursor = "auto";
-                canResize = false;
+        resizeHandle.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 || getMobile() || !this.resizable || !this.getFocus()) {
+                this.windowParts.resizeHandle.style.cursor = "default";
+                return;
             }
+            this.windowParts.resizeHandle.style.cursor = "se-resize";
+            e.preventDefault();
+            e.stopPropagation();
+            const bounds = windowElement.getBoundingClientRect();
+            previousUserSelect = windowElement.style.userSelect;
+            windowElement.style.userSelect = "none";
+            windowElement.style.position = "fixed";
+            windowElement.style.transform = "none";
+            windowElement.style.left = `${bounds.left}px`;
+            windowElement.style.top = `${bounds.top}px`;
+            resizeStart = {
+                x: e.clientX,
+                y: e.clientY,
+                widthOffset: this.windowSizeOffset.width + e.clientX - bounds.right,
+                heightOffset: this.windowSizeOffset.height + e.clientY - bounds.bottom
+            };
+            resizeHandle.setPointerCapture(e.pointerId);
+        });
 
-            console.log(canResize, mouseDown);
-            if (canResize && mouseDown) {
-                this.windowSizeOffset.width += e.movementX;
-                this.windowSizeOffset.height += e.movementY;
+        resizeHandle.addEventListener("pointermove", (e) => {
+            if (resizeStart !== null) {
+                this.windowSizeOffset.width = resizeStart.widthOffset + e.clientX - resizeStart.x;
+                this.windowSizeOffset.height = resizeStart.heightOffset + e.clientY - resizeStart.y;
                 this.#resize();
             }
         });
+
+        windowElement.addEventListener("pointerdown", (e) => {
+            this.focus();
+        })
 
         titleBar.addEventListener("pointermove", (e) => {
             if (dragOffset === null) {
@@ -248,10 +283,22 @@ export class Window{
             dragOffset = null;
             titleBar.releasePointerCapture?.(e.pointerId);
             titleBar.style.cursor = "grab";
+            windowElement.style.userSelect = previousUserSelect;
+        };
+
+        const stopResizing = (e) => {
+            resizeStart = null;
+            if (resizeHandle.hasPointerCapture(e.pointerId)) {
+                resizeHandle.releasePointerCapture(e.pointerId);
+            }
+            document.body.style.cursor = "auto";
+            windowElement.style.userSelect = previousUserSelect;
         };
 
         titleBar.addEventListener("pointerup", stopDragging);
         titleBar.addEventListener("pointercancel", stopDragging);
+        resizeHandle.addEventListener("pointerup", stopResizing);
+        resizeHandle.addEventListener("pointercancel", stopResizing);
         this.focus();
     }
 }

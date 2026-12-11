@@ -57,6 +57,7 @@ export class ActiveApp {
             size.height,
             this.meta.title
         );
+        this.window.resizable = this.meta.resizable;
         this.iframe = await apputils.createiFrame(this.url, this.uuid, this.window);
         this.#registerEvents();
     }

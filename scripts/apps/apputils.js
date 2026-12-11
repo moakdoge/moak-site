@@ -11,6 +11,7 @@
  * @property {Size2D} desktopSize
  * @property {Size2D} mobileSize
  * @property {Boolean} supportsMobile
+ * @property {Boolean} resizable
  * @property {string} title
  * @property {string} name
 */
@@ -87,8 +88,10 @@ function _createAppMeta() {
             height: 0
         },
         supportsMobile: true,
+        resizable: true,
         title: "",
-        name: ""
+        name: "",
+        
     };
 }
 
@@ -124,6 +127,12 @@ export async function getAppMeta(name) {
         if (value == undefined) {
             return default_;
         }
+        if (value.content == "true") {
+            return true;
+        }
+        if (value.content == "false"){
+            return false;
+        }
         return value.content;
     }
 
@@ -137,6 +146,10 @@ export async function getAppMeta(name) {
     meta.desktopSize.width = getField("win-width", "fit-content");
     meta.desktopSize.height = getField("win-height", "fit-content");
 
+
+    //resize
+    meta.resizable = getField("can-resize", true);
+    console.log(meta.resizable, meta.name);
     return meta;
 }
 
