@@ -13,6 +13,27 @@ export async function getStartupTime() {
     return startupTime;
 }
 
+
+
+/**
+ * Returns the count of viewers that have visited.
+ * @param {boolean} count
+ */
+export async function getUserCount(count) {
+  let method = count ? "POST" : "GET";
+  console.log(method, count);
+  try {
+      let ans = await fetch("https://count.moakdoge.dev/count", {method: method})
+    if (!ans.ok) {
+      return 0;
+    }
+    let js = await ans.json();
+    // @ts-ignore
+    return js.total;
+  } catch (c) {
+    return 0;
+  }
+}
 /**
  * Builds the terminal prompt using the current user, host, and directory.
  * @returns {Promise<string>} The formatted prompt string.
@@ -116,6 +137,11 @@ export function getCookie(name, defaultValue = null) {
   return defaultValue;
 }
 
+
+if (getCookie("counted-view", false) == false) {
+  await getUserCount(true);
+  setCookie("counted-view", "true");
+}
 setUsername(getCookie("username", username));
 setHostname(getCookie("hostname", hostname));
 

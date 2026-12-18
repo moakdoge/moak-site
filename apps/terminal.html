@@ -361,7 +361,9 @@
 
             /* debug commands i may or may not remove */
             await commands.registerText("formatting-test", "$message formatting-test");
-
+            await commands.registerText("view-count", "$message viewer-count");
+            await commands.createAlias("viewer-count", "view-count");
+            await commands.createAlias("count", "view-count");
             /* The backend module initializes this app's default terminal window. */
 
             /* Create the commands that handle the apps*/

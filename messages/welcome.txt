@@ -9,5 +9,6 @@ Contact:  |socials|
 Other:    |help|
 
 
+You are visitor number: %viewer-count
 Try out some of the apps located above!
 Some of the apps are: |calc|, |notepad|.

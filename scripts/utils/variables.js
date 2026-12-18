@@ -1,6 +1,6 @@
 //@ts-check
 import {registerStringVariable} from './strings.js';
-import {getHostname, getUsername, getStartupTime, birthday} from "./constants.js";
+import {getHostname, getUsername, getStartupTime, birthday, getUserCount} from "./constants.js";
 
 
 /* This is for purely variables. it loads AFTER backend.js and is exclusively used to keep the main one clean. */
@@ -187,3 +187,8 @@ registerStringVariable("pronounce", async function() {
 registerStringVariable("nick", async function() {
     return "Moak";
 });
+
+registerStringVariable("viewer-count", async function () {
+    return await getUserCount(false);
+})
+
