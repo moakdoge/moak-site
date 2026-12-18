@@ -25,13 +25,13 @@ export async function getUserCount(count) {
   try {
       let ans = await fetch("https://count.moakdoge.dev/count", {method: method})
     if (!ans.ok) {
-      return 0;
+      return NaN;
     }
     let js = await ans.json();
     // @ts-ignore
     return js.total;
   } catch (c) {
-    return 0;
+    return NaN;
   }
 }
 /**
@@ -139,8 +139,8 @@ export function getCookie(name, defaultValue = null) {
 
 
 if (getCookie("counted-view", false) == false) {
-  await getUserCount(true);
-  setCookie("counted-view", "true");
+  let val = await getUserCount(true);
+  if (!Number.isNaN(val)) {  setCookie("counted-view", "true"); }
 }
 setUsername(getCookie("username", username));
 setHostname(getCookie("hostname", hostname));
