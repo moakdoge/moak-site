@@ -140,7 +140,7 @@ export async function getAppMeta(name) {
 
     meta.mobileSize.width = getField("mobile-width", getField("win-width", "fit-content"));
     meta.mobileSize.height = getField("mobile-height", getField("win-height", "fit-content"));
-    meta.supportsMobile = (getField("supports-mobile", false) == "true");
+    meta.supportsMobile = getField("supports-mobile", false);
 
     //calculating PC
     meta.desktopSize.width = getField("win-width", "fit-content");

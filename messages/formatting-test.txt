@@ -18,6 +18,7 @@ hostname: %hostname
 useragent: %useragent
 resolution (width and height): %width x %height
 age: %age
+viewer count: %viewer-count
 
 ## time
 

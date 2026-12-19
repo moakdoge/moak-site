@@ -73,14 +73,14 @@ export async function getCurrentPath() {
  * @returns {string}
  */
 export async function getCurrentUsername() {
-    return await post("moakdoge:get-user", {}).name;
+    return await post("moakdoge:get-user", {});
 }
 /**
  * 
  * @returns {string}
  */
 export async function getCurrentHostname() {
-    return await post("moakdoge:get-hostname", {}).name;
+    return await post("moakdoge:get-hostname", {});
 }
 /**
  * 

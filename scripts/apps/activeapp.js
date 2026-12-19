@@ -51,6 +51,10 @@ export class ActiveApp {
         // This function was modified by AI.
         // ai-fix: pass raw dimensions for one-time normalization by Window
         this.meta = await apputils.getAppMeta(this.name);
+        console.log(this.meta);
+        if (getMobile() && !this.meta.supportsMobile) {
+            throw Error("No mobile support!");
+        }
         const size = getMobile() ? this.meta.mobileSize : this.meta.desktopSize;
         this.window = await new winobj.Window(
             size.width,

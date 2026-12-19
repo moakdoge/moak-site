@@ -157,6 +157,7 @@
             })
 
             await commands.register("whoami", "Tells you a bit about me", "moakdoge", async function (ctx) {
+                console.log(await comms.getCurrentUsername());
                 await ctx.terminal.print(await comms.getCurrentUsername());
             });
 

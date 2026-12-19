@@ -1,0 +1,3 @@
+Mostly created by moakdoge
+Most of the games (Snake, Wordle, Subway Sufers) are from [EmulatorOS](https://github.com/EmulatorOS/gfile) - Account looks mostly dead but hey thanks
+also thanks scatty for suggesting wordle: [scatty](https://scatty.ing)

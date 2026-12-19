@@ -271,7 +271,7 @@ body::after {
     
 }
 
-.command-text {
+.command-text, a {
     text-decoration: underline;
     color: red;
 }
