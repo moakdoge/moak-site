@@ -65,7 +65,7 @@
 
         import * as winobj from "/scripts/windows/window.js";
 
-        import {  getMobile, getCookie, setCookie, appNames } from "/scripts/utils/constants.js";
+        import {  getMobile, getCookie, setCookie, getAppNames } from "/scripts/utils/constants.js";
         import { loadMessage } from "/scripts/utils/strings.js";
         import { toggleRainbow, rainbowEnabled } from "/scripts/ui/easteregg.js";
         import { BarButton } from "/scripts/ui/topbar.js";
@@ -368,7 +368,7 @@
             /* The backend module initializes this app's default terminal window. */
 
             /* Create the commands that handle the apps*/
-            for (const app of appNames) {
+            for (const app of await comms.getAppNames()) {
                 await commands.register(app, `Runs the ${app}.`, "moakdoge", async (ctx) => {
                     const appArgs = ctx.args.slice(1);
                     const params = appArgs.length ? { args: appArgs.join(",") } : {};

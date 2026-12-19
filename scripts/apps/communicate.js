@@ -68,6 +68,10 @@ export async function getCurrentPath() {
     return res.path;
 }
 
+export async function getAppNames() {
+    return await post("moakdoge:get-app-names", {});
+}
+
 /**
  * 
  * @returns {string}

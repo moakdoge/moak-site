@@ -45,13 +45,26 @@ export async function getPrompt() {
     return final;
 }
 
+
+
 let mobileUser = window.innerWidth < 720;
 export const getUsername = () => {return username;};
 /** @returns {string} The current hostname. */
 export const getHostname = () => hostname;
 /** @returns {boolean} Whether the viewport is using the mobile layout. */
 export const getMobile = () => mobileUser;
-export const appNames = ["badapple", "calc", "notepad", "snake", "terminal", "jetpack", "wordle", "subway"];
+/** @type {string[]} */
+export let appNames = [];//["badapple", "calc", "notepad", "snake", "terminal", "jetpack", "wordle", "subway", "adcap"];
+export const getAppNames = () => appNames;
+/**
+ * @param {string} name_
+ */
+export function registerAppName(name_) {
+  appNames.push(name_); 
+  console.log(name_, appNames);
+}
+
+
 
 /**
  * Updates the hostname and persists it in a cookie when changed.

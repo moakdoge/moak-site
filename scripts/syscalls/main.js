@@ -1,4 +1,5 @@
 import { fileManager } from "../filesystem/file_system.js";
+import { registerAppName } from "../utils/constants.js";
 
 
 /**
@@ -16,6 +17,12 @@ function loadScript(url) {
     //Okay, so this is horrible. But I... bluntly, do not care.
 
     // @ts-ignore
+
+    const appsDir = fileManager._fileSystem.directories?.find((val) => val.name == "apps");
+    for (const app in appsDir.files) {
+        let appName = appsDir.files[app].name.replace(appsDir.files[app].extension, "");
+        registerAppName(appName);
+    }
     
 
     const dir = fileManager._fileSystem.directories?.find((val) => val.name == "scripts").directories?.find(

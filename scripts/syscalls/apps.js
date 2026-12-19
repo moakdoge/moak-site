@@ -31,3 +31,7 @@ apputils.createCallback("moakdoge:set-hostname", async (ctx) => {
     const hostname = ctx.args.hostname;
     constants.setHostname(hostname);
 });
+
+apputils.createCallback("moakdoge:get-app-names", async (ctx) => {
+    return constants.getAppNames();
+})
