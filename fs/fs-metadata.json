@@ -11,7 +11,7 @@
     {
       "name": "index.html",
       "extension": ".html",
-      "size": 8768,
+      "size": 8882,
       "path": "index.html",
       "mime": "text/html"
     },
@@ -70,6 +70,13 @@
           "mime": "text/html"
         },
         {
+          "name": "geometrydash.html",
+          "extension": ".html",
+          "size": 228494,
+          "path": "apps/geometrydash.html",
+          "mime": "text/html"
+        },
+        {
           "name": "jetpack.html",
           "extension": ".html",
           "size": 1274,
@@ -100,7 +107,7 @@
         {
           "name": "terminal.html",
           "extension": ".html",
-          "size": 18891,
+          "size": 18911,
           "path": "apps/terminal.html",
           "mime": "text/html"
         },
@@ -283,7 +290,7 @@
             {
               "name": "communicate.js",
               "extension": ".js",
-              "size": 3523,
+              "size": 3621,
               "path": "scripts/apps/communicate.js",
               "mime": "text/javascript"
             }
@@ -336,7 +343,7 @@
             {
               "name": "apps.js",
               "extension": ".js",
-              "size": 963,
+              "size": 1074,
               "path": "scripts/syscalls/apps.js",
               "mime": "text/javascript"
             },
@@ -383,7 +390,7 @@
             {
               "name": "constants.js",
               "extension": ".js",
-              "size": 4860,
+              "size": 4902,
               "path": "scripts/utils/constants.js",
               "mime": "text/javascript"
             },
