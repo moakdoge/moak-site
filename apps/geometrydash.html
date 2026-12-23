@@ -138,7 +138,11 @@ try{var sc400Observer=new MutationObserver(function(ms){ms.forEach(function(m){v
 'use strict';
 var WISP='wss://cyberacademy.forwarder-soft.com/wisp/';
 var clientPromise=null;
-function eligible(url){try{var h=new URL(url,document.baseURI).hostname.toLowerCase();return h==='boomlings.com'||h.endsWith('.boomlings.com')||h==='robtopgames.org'||h.endsWith('.robtopgames.org')||h==='ngfiles.com'||h.endsWith('.ngfiles.com')||h==='newgrounds.com'||h.endsWith('.newgrounds.com')||h==='geometrydashfiles.b-cdn.net'||h==='geometrydashcontent.b-cdn.net';}catch(e){return false;}}
+function eligible(url){
+// This function was modified by AI.
+// ai-fix: keep account requests on the credential-approved proxy route.
+try{var u=new URL(url,document.baseURI),h=u.hostname.toLowerCase();if(/GJAccount/i.test(u.pathname))return false;return h==='boomlings.com'||h.endsWith('.boomlings.com')||h==='robtopgames.org'||h.endsWith('.robtopgames.org')||h==='ngfiles.com'||h.endsWith('.ngfiles.com')||h==='newgrounds.com'||h.endsWith('.newgrounds.com')||h==='geometrydashfiles.b-cdn.net'||h==='geometrydashcontent.b-cdn.net';}catch(e){return false;}
+}
 function timeout(p,ms,label){var t;return Promise.race([p,new Promise(function(_,rej){t=setTimeout(function(){rej(new TypeError(label+' timed out'));},ms);})]).finally(function(){clearTimeout(t);});}
 function headerObj(h){var x={};try{if(h instanceof Headers)h.forEach(function(v,k){x[k]=v;});else if(Array.isArray(h))for(var i=0;i<h.length;i++)x[h[i][0]]=h[i][1];else if(h)for(var k in h)x[k]=h[k];}catch(e){}x['User-Agent']=' ';if(!x.Accept&&!x.accept)x.Accept='*/*';return x;}
 function headerPairs(h){var o=headerObj(h),a=[];for(var k in o)a.push([k,o[k]]);return a;}
@@ -153,7 +157,38 @@ function def(o,n,g,set){try{Object.defineProperty(o,n,{configurable:true,enumera
 function hval(s,n){n=String(n).toLowerCase();for(var i=0;i<s.rh.length;i++)if(String(s.rh[i][0]).toLowerCase()===n)return String(s.rh[i][1]);return null;}
 function hall(s){var z='';for(var i=0;i<s.rh.length;i++)z+=s.rh[i][0]+': '+s.rh[i][1]+'\r\n';return z;}
 function install(x,s){def(x,'readyState',function(){return s.rs});def(x,'status',function(){return s.st});def(x,'statusText',function(){return s.stt});def(x,'responseURL',function(){return s.url});def(x,'responseType',function(){return s.rt},function(v){if(!s.sent)s.rt=String(v||'')});def(x,'responseText',function(){if(s.rt&&s.rt!=='text')throw new DOMException('responseText is unavailable for the responseType','InvalidStateError');return s.txt||''});def(x,'response',function(){return s.res});def(x,'responseXML',function(){return null});}
-async function finish(x,s,b){try{var c=await getClient(),u=new URL(s.url,document.baseURI),p=await timeout(c.session.fetch(u.href,{method:s.m,headers:Object.fromEntries(s.h),body:b,redirect:'manual',signal:s.ctrl.signal}),25000,'WISP XHR');if(s.ab)return;s.st=Number(p.status)||0;s.stt=String(p.statusText||'');s.rh=rawPairs(p);s.rs=2;ev(x,'readystatechange');var rr=new Response(p.body,{status:s.st,statusText:s.stt,headers:respHeaders(p)}),bytes=await rr.arrayBuffer();if(s.ab)return;if(s.rt==='arraybuffer'){s.res=bytes;s.txt='';}else if(s.rt==='blob'){s.res=new Blob([bytes],{type:hval(s,'content-type')||'application/octet-stream'});s.txt='';}else if(s.rt==='json'){var jt=new TextDecoder().decode(bytes);s.txt='';try{s.res=jt?JSON.parse(jt):null;}catch(e){s.res=null;}}else{s.txt=new TextDecoder().decode(bytes);s.res=s.txt;}s.rs=3;ev(x,'readystatechange');s.rs=4;ev(x,'readystatechange');ev(x,'load');ev(x,'loadend');}catch(e){if(s.ab)return;try{nativeOpen.apply(x,s.args);x.responseType=s.rt;for(var i=0;i<s.h.length;i++)nativeSet.call(x,s.h[i][0],s.h[i][1]);nativeSend.call(x,b);}catch(f){s.rs=4;ev(x,'readystatechange');ev(x,'error');ev(x,'loadend');try{console.warn('[gd-wisp] XHR failed:',s.url,e);}catch(_){} }}}
+async function finish(x,s,b){
+// This function was modified by AI.
+// ai-fix: retry failed WISP XHRs through the existing proxy rotation.
+var p;
+try{
+var c=await getClient(),u=new URL(s.url,document.baseURI);
+p=await timeout(c.session.fetch(u.href,{method:s.m,headers:Object.fromEntries(s.h),body:b,redirect:'manual',signal:s.ctrl.signal}),25000,'WISP XHR');
+if([403,429,503].indexOf(Number(p.status))>=0)throw new TypeError('WISP upstream refused '+p.status);
+}catch(e){
+if(s.ab)return;
+try{
+if(typeof window.__gdWispProxyAttempt!=='function'||!window.__gdProxyBases||!window.__gdProxyBases.length)throw e;
+var target=new URL(s.url,document.baseURI).href;
+var fallback=await window.__gdWispProxyAttempt(s.url,{method:s.m,headers:Object.fromEntries(s.h),body:b,signal:s.ctrl.signal},target,0);
+p={status:fallback.status,statusText:fallback.statusText,headers:fallback.headers,body:await fallback.arrayBuffer()};
+}catch(f){
+if(s.ab)return;
+s.rs=4;ev(x,'readystatechange');ev(x,'error');ev(x,'loadend');
+try{console.warn('[gd-wisp] XHR failed:',s.url,f);}catch(_){}
+return;
+}
+}
+if(s.ab)return;
+s.st=Number(p.status)||0;s.stt=String(p.statusText||'');s.rh=rawPairs(p);s.rs=2;ev(x,'readystatechange');
+var rr=new Response(s.st===204||s.st===304||s.m==='HEAD'?null:p.body,{status:s.st,statusText:s.stt,headers:respHeaders(p)}),bytes=await rr.arrayBuffer();
+if(s.ab)return;
+if(s.rt==='arraybuffer'){s.res=bytes;s.txt='';}
+else if(s.rt==='blob'){s.res=new Blob([bytes],{type:hval(s,'content-type')||'application/octet-stream'});s.txt='';}
+else if(s.rt==='json'){var jt=new TextDecoder().decode(bytes);s.txt='';try{s.res=jt?JSON.parse(jt):null;}catch(e){s.res=null;}}
+else{s.txt=new TextDecoder().decode(bytes);s.res=s.txt;}
+s.rs=3;ev(x,'readystatechange');s.rs=4;ev(x,'readystatechange');ev(x,'load');ev(x,'loadend');
+}
 function wopen(m,url,async,user,password){if(async===false||typeof url!=='string'||!eligible(url)){this.__gdWispXhrState=null;return nativeOpen.apply(this,arguments);}var s={m:String(m||'GET').toUpperCase(),url:String(url),args:Array.prototype.slice.call(arguments),rs:1,st:0,stt:'',rt:'',txt:'',res:null,h:[],rh:[],sent:false,ab:false,ctrl:new AbortController()};this.__gdWispXhrState=s;install(this,s);ev(this,'readystatechange');}
 function wsend(b){var s=this.__gdWispXhrState;if(!s)return nativeSend.apply(this,arguments);s.sent=true;if(b instanceof URLSearchParams){b=b.toString();if(!s.h.some(function(p){return p[0].toLowerCase()==='content-type';}))s.h.push(['Content-Type','application/x-www-form-urlencoded;charset=UTF-8']);}ev(this,'loadstart');finish(this,s,b);}
 window.__gdWispEligible=eligible;
@@ -173,7 +208,7 @@ window.__gdOnlineTransport='cyberacademy-libcurl-wisp-umd-v4';
 </script><script>
 window.__gdScramjetOff=/[?&]noscramjet(=|&|$)/.test(location.search);
 window.__gdProxyFallbackBases=["https://gdwasmproxy.sutinognic.workers.dev/proxy.php?url=","https://boomlings.1783206-8bb.workers.dev/?url=","https://boomlings.ivan-makarov12341.workers.dev/?url=","https://boomlings.c22622395.workers.dev/?url="];
-window.__gdProxyBases=(function(){var d=["https://boomlings.hostless.app/?url=","https://boomlings-navy.vercel.app/?url=","https://boomlings.ale7208.workers.dev/?url=","https://boomlings.ale728.workers.dev/?url=","https://boomlings.ale720.workers.dev/?url="].concat(window.__gdProxyFallbackBases);try{var q=new URLSearchParams(location.search).get("proxy");if(q&&d.indexOf(q)>=0){try{localStorage.setItem("gdProxyBase",q);}catch(e){}}var s=localStorage.getItem("gdProxyBase");if(s&&d.indexOf(s)<0){try{localStorage.removeItem("gdProxyBase");}catch(e){}}}catch(e){}return d;})();
+window.__gdProxyBases=(function(){var d=["https://corsproxy.io/?key=6c4c894b&url=","https://boomlings.hostless.app/?url=","https://boomlings-navy.vercel.app/?url=","https://boomlings.ale7208.workers.dev/?url=","https://boomlings.ale728.workers.dev/?url=","https://boomlings.ale720.workers.dev/?url="].concat(window.__gdProxyFallbackBases);try{var q=new URLSearchParams(location.search).get("proxy");if(q&&d.indexOf(q)>=0){try{localStorage.setItem("gdProxyBase",q);}catch(e){}}var s=localStorage.getItem("gdProxyBase");if(s&&d.indexOf(s)<0){try{localStorage.removeItem("gdProxyBase");}catch(e){}}}catch(e){}return d;})();
 window.__gdProxyBase=window.__gdProxyBases[0];
 window.__gdAccountProxyBases=["https://boomlings.hostless.app/?url=","https://boomlings-navy.vercel.app/?url=","https://boomlings.ale7208.workers.dev/?url=","https://boomlings.ale728.workers.dev/?url=","https://boomlings.ale720.workers.dev/?url="];
 window.__gdProxyPass=["googletagmanager","cloudflareinsights","jsdelivr","raw.githubusercontent.com","gstatic","googleapis","corsfix","corsproxy","allorigins","workers.dev","google-analytics","analytics.google","doubleclick"];
@@ -186,6 +221,7 @@ window.__gdProxyBuild=function(base,target){if(base.indexOf("corsfix")>=0)return
 (function(){
 var nativeFetch=window.fetch.bind(window);
 var nativeSetRequestHeader=XMLHttpRequest.prototype.setRequestHeader;
+var nativeSend=XMLHttpRequest.prototype.send;
 var workerCooldowns={};
 var nextAccountProxy=0;
 function retryable(st){return st===400||st===401||st===403||st===429||st===503;}
@@ -216,6 +252,7 @@ if(res.status===429||res.status===1027){coolDown(base);return advance(res);}
 return cloudflareHtml(res).then(function(isCloudflare){if(isCloudflare){coolDown(base);return advance(res);}if(retryable(res.status))return advance(res);return res;});
 },function(err){var next=nextProxy(target,idx);if(next>=0)return attempt(input,init,target,next);throw err;});
 }
+window.__gdWispProxyAttempt=attempt;
 window.fetch=function(input,init){var u=(typeof input==="string")?input:(input&&input.url);var target=window.__gdProxyTarget(u);if(target===null)return nativeFetch(input,init);var method=(init&&init.method)||(input&&input.method)||"GET";function send(){var first=nextProxy(target,-1);return first<0?Promise.reject(new TypeError("all Geometry Dash proxies are currently unavailable or blocked")):attempt(input,init,target,first);}if(window.__gdWispEligible&&window.__gdWispEligible(target))return window.__gdWispFetch(input,init,target).catch(function(err){try{console.warn("[gd-wisp] fetch failed, using Ale proxy fallback:",err);}catch(e){}return send();});if(accountRequest(target,method))return accountFetch(input,init,target);if(scoreUpdate(target,method))return fetchMissingScoreSession(input,init).then(function(missing){return missing?new Response("1",{status:200,headers:{"Content-Type":"text/plain;charset=UTF-8"}}):send();});return send();};
 var nativeOpen=window.__gdWispNativeXhrOpen||XMLHttpRequest.prototype.open;
 XMLHttpRequest.prototype.open=function(method,url){this.__gdProxyWorkerBase=null;this.__gdProxyState=null;this.__gdProxyScoreTarget=null;this.__gdAccountState=null;if(typeof url==="string"){var target=window.__gdProxyTarget(url);if(target!==null){if(window.__gdWispEligible&&window.__gdWispEligible(target)){return window.__gdWispOpen.apply(this,arguments);}if(accountRequest(target,method)){var first=nextAccountProxy;nextAccountProxy=(nextAccountProxy+1)%window.__gdAccountProxyBases.length;var args=Array.prototype.slice.call(arguments);this.__gdAccountState={target:target,method:method,openArgs:args,first:first,attempt:0,headers:[],body:null,inFlight:false,suppressLoadEnd:false};args[1]=window.__gdProxyBuild(window.__gdAccountProxyBases[first],target);return nativeOpen.apply(this,args);}if(scoreUpdate(target,method))this.__gdProxyScoreTarget=target;var base=window.__gdProxyBase||window.__gdProxyBases[0],idx=window.__gdProxyBases.indexOf(base);if(idx<0)idx=0;if(skipped(base,target)){var next=nextProxy(target,-1);if(next<0&&url.indexOf("/__proxy?url=")<0)return nativeOpen.apply(this,arguments);if(next>=0){idx=next;base=window.__gdProxyBases[idx];}}var openArgs=Array.prototype.slice.call(arguments);this.__gdProxyState={target:target,method:method,openArgs:openArgs,index:idx,headers:[],body:null,inFlight:false,suppressLoadEnd:false};arguments[1]=window.__gdProxyBuild(base,target);}}return nativeOpen.apply(this,arguments);};
@@ -226,7 +263,23 @@ function retryAccountXhr(xhr,event){var state=xhr.__gdAccountState;if(!state)ret
 function proxyXhrCloudflare(xhr){var type=(xhr.getResponseHeader("content-type")||"").toLowerCase();if(type.indexOf("html")<0)return false;if((xhr.getResponseHeader("server")||"").toLowerCase().indexOf("cloudflare")>=0||xhr.getResponseHeader("cf-ray"))return true;try{return (xhr.responseType===""||xhr.responseType==="text")&&/cloudflare|cf-error|error\s*1027/i.test(xhr.responseText);}catch(e){return false;}}
 function proxyXhrShouldRetry(xhr){return retryable(xhr.status)||xhr.status===1027||proxyXhrCloudflare(xhr);}
 function retryProxyXhr(xhr,event){var state=xhr.__gdProxyState;if(!state)return false;if(event.type==="loadend"){if(state.suppressLoadEnd){state.suppressLoadEnd=false;event.stopImmediatePropagation();return true;}return false;}var next=nextProxy(state.target,state.index);if(event.type==="readystatechange"){if(state.inFlight&&next>=0&&xhr.readyState===4&&proxyXhrShouldRetry(xhr))event.stopImmediatePropagation();return false;}if(!state.inFlight)return false;if(event.type==="load"&&!proxyXhrShouldRetry(xhr)){state.inFlight=false;return false;}if(event.type!=="load"&&event.type!=="error"&&event.type!=="timeout")return false;if(xhr.status===429||xhr.status===1027||proxyXhrCloudflare(xhr))coolDown(window.__gdProxyBases[state.index]);if(next<0){state.inFlight=false;return false;}event.stopImmediatePropagation();state.inFlight=false;state.suppressLoadEnd=true;state.index=next;setTimeout(function(){var args=state.openArgs.slice(),timeout=xhr.timeout,withCredentials=xhr.withCredentials,responseType=xhr.responseType;args[1]=window.__gdProxyBuild(window.__gdProxyBases[state.index],state.target);nativeOpen.apply(xhr,args);xhr.timeout=timeout;xhr.withCredentials=withCredentials;xhr.responseType=responseType;for(var i=0;i<state.headers.length;i++)nativeSetRequestHeader.call(xhr,state.headers[i][0],state.headers[i][1]);state.inFlight=true;nativeSend.call(xhr,state.body);},0);return true;}
-XMLHttpRequest.prototype.send=function(){if(this.__gdWispXhrState)return window.__gdWispSend.apply(this,arguments);var xhr=this,account=this.__gdAccountState,state=this.__gdProxyState;if(account){account.body=arguments[0];account.inFlight=true;if(!account.listener){account.listener=true;["load","error","timeout","loadend","readystatechange"].forEach(function(type){xhr.addEventListener(type,function(event){retryAccountXhr(xhr,event);},true);});}return nativeSend.apply(this,arguments);}if(this.__gdProxyScoreTarget&&missingScoreSession(arguments[0])){localScoreXhr(this,this.__gdProxyScoreTarget);return;}if(state){state.body=arguments[0];state.inFlight=true;if(!xhr.__gdProxyRetryListener){xhr.__gdProxyRetryListener=true;["load","error","timeout","loadend","readystatechange"].forEach(function(type){xhr.addEventListener(type,function(event){retryProxyXhr(xhr,event);},true);});}}return nativeSend.apply(this,arguments);};
+XMLHttpRequest.prototype.send=function(){
+// This function was modified by AI.
+// ai-fix: retain a valid XHR sender for proxied and unproxied requests.
+if(this.__gdWispXhrState)return window.__gdWispSend.apply(this,arguments);
+var xhr=this,account=this.__gdAccountState,state=this.__gdProxyState;
+if(account){
+account.body=arguments[0];account.inFlight=true;
+if(!account.listener){account.listener=true;["load","error","timeout","loadend","readystatechange"].forEach(function(type){xhr.addEventListener(type,function(event){retryAccountXhr(xhr,event);},true);});}
+return nativeSend.apply(this,arguments);
+}
+if(this.__gdProxyScoreTarget&&missingScoreSession(arguments[0])){localScoreXhr(this,this.__gdProxyScoreTarget);return;}
+if(state){
+state.body=arguments[0];state.inFlight=true;
+if(!xhr.__gdProxyRetryListener){xhr.__gdProxyRetryListener=true;["load","error","timeout","loadend","readystatechange"].forEach(function(type){xhr.addEventListener(type,function(event){retryProxyXhr(xhr,event);},true);});}
+}
+return nativeSend.apply(this,arguments);
+};
 })();
 
 
